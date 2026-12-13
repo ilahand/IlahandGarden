@@ -5,7 +5,11 @@
 #   packaging/build-deb.sh              # собрать release и упаковать
 #   packaging/build-deb.sh --no-build   # упаковать уже собранный target/release
 #
-# Результат: dist/ilahandgarden_<версия>-1_<арх>.deb
+# Результат:
+#   dist/ilahandgarden_<версия>-1_<арх>.deb  — пакет с версией в имени;
+#   dist/ilahandgarden_<арх>.deb             — копия с постоянным именем
+#                                              (ассет GitHub Releases);
+#   dist/SHA256SUMS                          — контрольные суммы.
 #
 # Скрипт можно запускать как на обычной Ubuntu, так и внутри контейнера
 # ubuntu:22.04 (см. packaging/Dockerfile и packaging/build-deb-in-docker.sh).
@@ -113,6 +117,13 @@ OUT="dist/${PKG}_${VERSION}-1_${ARCH}.deb"
 echo "==> dpkg-deb --build"
 dpkg-deb --root-owner-group --build "$STAGE" "$OUT" >/dev/null
 
+# Копия с постоянным именем: ссылка releases/latest/download/ в README
+# не должна зависеть от версии пакета.
+STABLE="dist/${PKG}_${ARCH}.deb"
+cp -f "$OUT" "$STABLE"
+( cd dist && sha256sum "$(basename "$OUT")" "$(basename "$STABLE")" > SHA256SUMS )
+
 echo
 echo "Готово: $OUT"
+echo "Ассет для GitHub Releases: $STABLE"
 dpkg-deb -I "$OUT"

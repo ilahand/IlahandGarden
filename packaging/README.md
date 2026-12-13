@@ -18,7 +18,13 @@
 packaging/build-deb.sh
 ```
 
-Готовый файл: `dist/ilahandgarden_0.1.0-1_amd64.deb`.
+Готовые файлы:
+
+- `dist/ilahandgarden_0.1.0-1_amd64.deb` — пакет с версией в имени;
+- `dist/ilahandgarden_amd64.deb` — копия с постоянным именем, её
+  прикрепляют к GitHub Release (тогда ссылка
+  `releases/latest/download/ilahandgarden_amd64.deb` не зависит от версии);
+- `dist/SHA256SUMS` — контрольные суммы.
 
 Если release уже собран:
 
