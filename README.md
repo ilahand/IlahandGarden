@@ -27,11 +27,10 @@ bash install.sh
 ### Manually
 
 Open [Releases](../../releases), download
-`ilahandgarden_<version>-1_amd64.deb` and install:
-For example:
+`ilahandgarden_<version>-1_amd64.deb` and install. For example:
 
 ```bash
-sudo apt install ./ilahandgarden_0.1.0-1_amd64.deb
+sudo apt install ./ilahandgarden_0.1.1-1_amd64.deb
 ```
 
 Requirements: Ubuntu 22.04+ or Debian with glibc 2.35+, X11 or Wayland,
@@ -50,6 +49,8 @@ Or download the file directly via the link with the tag:
 
 ```text
 https://github.com/ilahand/IlahandGarden/releases/download/v0.1.0/ilahandgarden_0.1.0-1_amd64.deb
+```
+
 and install:
 
 ```bash
@@ -76,6 +77,7 @@ sudo apt remove ilahandgarden
 
 | Version | Package |
 | --- | --- |
+| 0.1.1 | [ilahandgarden_0.1.1-1_amd64.deb](https://github.com/ilahand/IlahandGarden/releases/download/v0.1.1/ilahandgarden_0.1.1-1_amd64.deb) |
 | 0.1.0 | [ilahandgarden_0.1.0-1_amd64.deb](https://github.com/ilahand/IlahandGarden/releases/download/v0.1.0/ilahandgarden_0.1.0-1_amd64.deb) |
 
 ## Features

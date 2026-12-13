@@ -20,7 +20,7 @@ packaging/build-deb.sh
 
 Готовые файлы:
 
-- `dist/ilahandgarden_0.1.0-1_amd64.deb` — пакет с версией в имени;
+- `dist/ilahandgarden_0.1.1-1_amd64.deb` — пакет с версией в имени;
 - `dist/SHA256SUMS` — его контрольная сумма.
 
 Оба файла прикрепляют к GitHub Release.
@@ -34,7 +34,7 @@ packaging/build-deb.sh --no-build
 Установка:
 
 ```bash
-sudo apt install ./dist/ilahandgarden_0.1.0-1_amd64.deb
+sudo apt install ./dist/ilahandgarden_0.1.1-1_amd64.deb
 ```
 
 Удаление:
