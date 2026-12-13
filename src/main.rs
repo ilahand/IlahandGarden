@@ -260,8 +260,7 @@ const PICTURE_SETS: &[(&str, &[GardenTile])] = &[
 #[derive(Clone, PartialEq, Eq, Debug, Default)]
 struct GardenSelection {
     cells: std::collections::BTreeSet<usize>,
-    /// Главная (активная) клетка выделения: от неё Shift+стрелки
-    /// добавляют следующую клетку, как курсор в тексте.
+    /// Главная (активная) клетка выделения: двигается вместе с выделением.
     main: Option<usize>,
 }
 
@@ -580,33 +579,6 @@ impl App {
             ((row + dy) * size + (col + dx)) as usize
         });
         self.garden_selection = moved;
-    }
-
-    /// Shift+стрелка: передвинуть главную клетку выделения на одну клетку
-    /// в заданном направлении и добавить её к выделению. Уже выделенные
-    /// клетки сохраняются, за границей поля ничего не добавляется.
-    fn extend_selection(&mut self, dx: isize, dy: isize) {
-        if self.garden_selection.is_empty() {
-            return;
-        }
-        let size = self.field_size as isize;
-        let main = self
-            .garden_selection
-            .main
-            .filter(|index| self.garden_selection.contains(*index))
-            .or_else(|| self.garden_selection.cells.last().copied());
-        let Some(main) = main else {
-            return;
-        };
-        let row = main as isize / size;
-        let col = main as isize % size;
-        let new_row = row + dy;
-        let new_col = col + dx;
-        if new_row < 0 || new_row >= size || new_col < 0 || new_col >= size {
-            return;
-        }
-        let target = (new_row * size + new_col) as usize;
-        self.garden_selection = self.garden_selection.clone().with(target);
     }
 
     /// Верхний левый угол текущего выделения — от него строится квадрат.
@@ -1005,7 +977,7 @@ impl App {
     /// Ctrl+A выделяет всё поле, чтобы сменить картинку сразу во всех клетках.
     /// Ctrl+D выделяет верхнюю половину поля или добавляет следующую клетку
     /// с таким же рисунком.
-    /// Стрелки сдвигают текущее выделение, Shift+стрелки добавляют клетки.
+    /// Стрелки сдвигают текущее выделение.
     /// Ctrl+цифра выделяет квадрат от верхнего левого угла выделения;
     /// Ctrl+Shift+цифра — квадрат со стороной «цифра + 10».
     /// Alt+буква и Alt+буква+цифра выбирают картинки Classic Set.
@@ -1016,13 +988,6 @@ impl App {
             (egui::Key::ArrowUp, 0, -1),
             (egui::Key::ArrowDown, 0, 1),
         ];
-        // Shift+стрелки проверяем первыми: обычные стрелки тоже
-        // срабатывают при отпущенном Shift.
-        for (key, dx, dy) in arrows {
-            if ctx.input_mut(|input| input.consume_key(egui::Modifiers::SHIFT, key)) {
-                self.extend_selection(dx, dy);
-            }
-        }
         for (key, dx, dy) in arrows {
             if ctx.input_mut(|input| input.consume_key(egui::Modifiers::NONE, key)) {
                 self.move_selection(dx, dy);
@@ -2316,89 +2281,6 @@ mod ui_smoke_tests {
         assert!(!app.garden_selection.contains(1 * 8 + 1));
         assert!(!app.garden_selection.contains(1 * 8 + 3));
         assert!(!app.garden_selection.contains(1 * 8 + 5));
-    }
-
-    #[test]
-    fn shift_arrows_extend_the_selection() {
-        let ctx = egui::Context::default();
-        ctx.set_pixels_per_point(1.0);
-        let mut app = App::new(&ctx);
-        app.select_cell(3 * 8 + 3, false);
-
-        press_keys(
-            &mut app,
-            &ctx,
-            egui::Modifiers::SHIFT,
-            &[egui::Key::ArrowRight],
-        );
-        assert_eq!(app.garden_selection.len(), 2);
-        assert!(app.garden_selection.contains(3 * 8 + 3));
-        assert!(app.garden_selection.contains(3 * 8 + 4));
-
-        press_keys(
-            &mut app,
-            &ctx,
-            egui::Modifiers::SHIFT,
-            &[egui::Key::ArrowDown],
-        );
-        assert_eq!(app.garden_selection.len(), 3);
-        assert!(app.garden_selection.contains(4 * 8 + 4));
-        assert!(!app.garden_selection.contains(4 * 8 + 3));
-
-        press_keys(
-            &mut app,
-            &ctx,
-            egui::Modifiers::SHIFT,
-            &[egui::Key::ArrowLeft],
-        );
-        assert_eq!(app.garden_selection.len(), 4);
-        assert!(app.garden_selection.contains(4 * 8 + 3));
-        assert!(!app.garden_selection.contains(3 * 8 + 2));
-    }
-
-    #[test]
-    fn shift_arrow_adds_only_one_cell_even_to_a_block() {
-        let ctx = egui::Context::default();
-        ctx.set_pixels_per_point(1.0);
-        let mut app = App::new(&ctx);
-        app.select_cell(2 * 8 + 2, false);
-        app.select_cell(2 * 8 + 3, true);
-        app.select_cell(3 * 8 + 2, true);
-        app.select_cell(3 * 8 + 3, true);
-
-        press_keys(
-            &mut app,
-            &ctx,
-            egui::Modifiers::SHIFT,
-            &[egui::Key::ArrowRight],
-        );
-
-        assert_eq!(app.garden_selection.len(), 5);
-        assert!(app.garden_selection.contains(3 * 8 + 4));
-        assert!(!app.garden_selection.contains(2 * 8 + 4));
-    }
-
-    #[test]
-    fn shift_arrows_do_not_add_cells_outside_the_field() {
-        let ctx = egui::Context::default();
-        ctx.set_pixels_per_point(1.0);
-        let mut app = App::new(&ctx);
-        app.select_cell(0, false);
-
-        press_keys(
-            &mut app,
-            &ctx,
-            egui::Modifiers::SHIFT,
-            &[egui::Key::ArrowLeft],
-        );
-        press_keys(
-            &mut app,
-            &ctx,
-            egui::Modifiers::SHIFT,
-            &[egui::Key::ArrowUp],
-        );
-
-        assert_eq!(app.garden_selection, GardenSelection::one(0));
     }
 
     #[test]

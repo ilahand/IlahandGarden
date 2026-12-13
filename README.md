@@ -29,6 +29,7 @@ bash install.sh
 
 Откройте [Releases](../../releases), скачайте
 `ilahandgarden_<версия>-1_amd64.deb` и установите:
+Например:
 
 ```bash
 sudo apt install ./ilahandgarden_0.1.0-1_amd64.deb
@@ -83,7 +84,7 @@ sudo apt remove ilahandgarden
 
 ## Возможности
 
-- три набора картинок: Classic Set, Christmas Set 2027, Summer Camping Set;
+- Наборы картинок: Classic Set и другие;
 - поле 8×8, 16×16 или 32×32;
 - выделение клеток мышью, Shift, стрелками и Ctrl+цифрами;
 - Undo/Redo до 100 шагов;
@@ -92,29 +93,12 @@ sudo apt remove ilahandgarden
 Наборы — это только фильтр меню. В клетке хранится сама картинка, поэтому
 картинки из разных наборов можно свободно смешивать.
 
-## Управление
-
-| Действие | Как |
-| --- | --- |
-| Выделить клетку | клик |
-| Добавить/убрать клетку в выделении | Shift+клик |
-| Выделить всё поле | Ctrl+A |
-| Сдвинуть выделение | стрелки |
-| Расширить выделение | Shift+стрелки |
-| Квадрат от верхнего левого угла выделения | Ctrl+1…Ctrl+9 |
-| Большой квадрат (сторона = цифра + 10) | Ctrl+Shift+1…Ctrl+Shift+9 |
-| Следующая клетка с той же картинкой | Ctrl+D |
-| Отменить / повторить | Ctrl+Z / Ctrl+Y (или Ctrl+Shift+Z) |
-| Приблизить / отдалить поле | колесо мыши |
-| Прокрутить увеличенное поле | средняя или правая кнопка мыши |
-| Сохранить в PNG | кнопка «Save as PNG» |
-
 Картинку для выделенных клеток выбирают в правом меню. Для Classic Set
 работают горячие клавиши:
 
 | Клавиши | Картинка |
-| --- | --- |
-| Alt+G | Grass |
+| ---     | --- |
+| Alt+G   | Grass |
 | Alt+G+1 | House |
 | Alt+G+2 | House with berries |
 | Alt+G+3 | House with garden |
@@ -123,9 +107,9 @@ sudo apt remove ilahandgarden
 | Alt+G+7 | FormerMantis |
 | Alt+G+8 | Spruce |
 | Alt+G+9 | Outdoor table |
-| Alt+S | Sand |
+| Alt+S   | Sand |
 | Alt+S+1…5, 7 | те же картинки на песке |
-| Alt+W | Sea |
+| Alt+W   | Sea |
 | Alt+W+5 | FunnyEgg in the sea |
 | Alt+W+6 | Boat in the sea |
 | Alt+W+7 | FormerMantis in the sea |
