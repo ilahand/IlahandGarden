@@ -5,31 +5,54 @@
 
 ## Установка (Ubuntu / Debian)
 
-Скачать последний пакет и установить:
+Одна команда — скачает последнюю версию и установит её:
 
 ```bash
-curl -fL -o /tmp/ilahandgarden.deb \
-  https://github.com/ilahand/IlahandGarden/releases/latest/download/ilahandgarden_amd64.deb
-sudo apt install /tmp/ilahandgarden.deb
+curl -fsSL https://raw.githubusercontent.com/ilahand/IlahandGarden/main/install.sh | bash
 ```
 
-`apt` сам подтянет зависимости. Можно и вручную: открыть
-[последний релиз](../../releases/latest), скачать `ilahandgarden_amd64.deb`,
-затем выполнить `sudo apt install ./ilahandgarden_amd64.deb`.
+Скрипт [`install.sh`](install.sh) находит `.deb` в последнем релизе,
+скачивает его и запускает `apt install`; зависимости `apt` подтянет сам.
+Имя пакета содержит версию, поэтому скрипт нужен, чтобы команда не менялась
+от релиза к релизу.
+
+Если не хотите сразу запускать скачанный скрипт, сохраните и прочитайте его:
+
+```bash
+curl -fsSL -o install.sh \
+  https://raw.githubusercontent.com/ilahand/IlahandGarden/main/install.sh
+less install.sh
+bash install.sh
+```
+
+### Вручную
+
+Откройте [Releases](../../releases), скачайте
+`ilahandgarden_<версия>-1_amd64.deb` и установите:
+
+```bash
+sudo apt install ./ilahandgarden_0.1.0-1_amd64.deb
+```
 
 Требования: Ubuntu 22.04+ или Debian с glibc 2.35+, X11 или Wayland,
 OpenGL. Пакет собран для `amd64`.
 
-### Установка конкретной версии
+### Конкретная (в том числе старая) версия
 
 Новый релиз не удаляет предыдущие: все версии остаются на странице
-[Releases](../../releases). Пакет нужной версии скачивается по ссылке вида
+[Releases](../../releases). Поставить определённую версию можно так:
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/ilahand/IlahandGarden/main/install.sh | bash -s -- v0.1.0
+```
+
+Или скачать файл напрямую по ссылке с тегом:
 
 ```text
 https://github.com/ilahand/IlahandGarden/releases/download/v0.1.0/ilahandgarden_0.1.0-1_amd64.deb
 ```
 
-и ставится так же:
+и установить:
 
 ```bash
 sudo apt install ./ilahandgarden_0.1.0-1_amd64.deb
@@ -37,10 +60,6 @@ sudo apt install ./ilahandgarden_0.1.0-1_amd64.deb
 
 Если уже установлена более новая версия, `apt` покажет предупреждение
 о понижении версии (downgrade) и попросит подтверждение — это нормально.
-
-Ссылка `releases/latest/download/ilahandgarden_amd64.deb` всегда ведёт на
-самую новую версию, а ссылки с тегом (`releases/download/v0.1.0/...`)
-ведут на конкретную версию и не меняются.
 
 ## Запуск
 
@@ -128,10 +147,10 @@ packaging/build-deb.sh
 
 Результат:
 
-- `dist/ilahandgarden_<версия>-1_<арх>.deb` — пакет с версией в имени;
-- `dist/ilahandgarden_<арх>.deb` — копия с постоянным именем для ассета
-  GitHub Releases;
-- `dist/SHA256SUMS` — контрольные суммы.
+- `dist/ilahandgarden_<версия>-1_<арх>.deb` — пакет;
+- `dist/SHA256SUMS` — его контрольная сумма.
+
+Эти два файла прикрепляют к GitHub Release с тегом `v<версия>`.
 
 Чтобы пакет запускался на Ubuntu 22.04 и новее, собирайте его в контейнере:
 
