@@ -1,0 +1,84 @@
+# Сборка .deb для IlahandGarden
+
+Пакет собирается вручную через `dpkg-deb` (без `cargo-deb`).
+
+## Файлы
+
+- `ilahandgarden.desktop` — ярлык в меню приложений.
+- `copyright` — данные об авторских правах (правьте под себя).
+- `build-deb.sh` — ручная сборка пакета.
+- `Dockerfile` — окружение Ubuntu 22.04 для совместимого бинарника.
+- `build-deb-in-docker.sh` — сборка через Docker.
+
+## Локальная сборка
+
+Собирает release и упаковывает. Требует `dpkg-deb`, `dpkg`, `binutils`.
+
+```bash
+packaging/build-deb.sh
+```
+
+Готовый файл: `dist/ilahandgarden_0.1.0-1_amd64.deb`.
+
+Если release уже собран:
+
+```bash
+packaging/build-deb.sh --no-build
+```
+
+Установка:
+
+```bash
+sudo apt install ./dist/ilahandgarden_0.1.0-1_amd64.deb
+```
+
+Удаление:
+
+```bash
+sudo apt remove ilahandgarden
+```
+
+## Сборка для старой Ubuntu (22.04+)
+
+Локальная сборка на новой системе требует новую glibc. Чтобы пакет
+запускался на Ubuntu 22.04 и новее, соберите его в контейнере:
+
+```bash
+packaging/build-deb-in-docker.sh
+```
+
+Перед этим пользователь должен иметь доступ к Docker:
+
+```bash
+sudo usermod -aG docker "$USER"
+newgrp docker
+```
+
+Или запускать через `sudo`.
+
+## Автор пакета и лицензия
+
+По умолчанию `Maintainer` — `Igor <igor@aspire.local>`. Переопределить без
+правки скрипта можно переменной окружения:
+
+```bash
+DEB_MAINTAINER="Ваше Имя <you@example.com>" packaging/build-deb.sh
+```
+
+Проект распространяется под лицензией MIT (см. `LICENSE` и
+`packaging/copyright`). Если меняете лицензию — обновите оба файла
+и поле `license` в `Cargo.toml`.
+
+## Что попадает в пакет
+
+```
+/usr/bin/ilahand_garden
+/usr/share/applications/ilahandgarden.desktop
+/usr/share/icons/hicolor/256x256/apps/ilahandgarden.png
+/usr/share/doc/ilahandgarden/copyright
+/usr/share/doc/ilahandgarden/LICENSE
+/usr/share/doc/ilahandgarden/changelog.Debian.gz
+```
+
+Картинки игры вшиты в бинарник через `include_bytes!`, поэтому отдельных
+файлов ассетов в пакете нет.

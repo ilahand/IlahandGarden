@@ -1,0 +1,13 @@
+[Desktop Entry]
+Type=Application
+Version=1.0
+Name=IlahandGarden
+GenericName=Garden Picture Editor
+Comment=Поле из картинок (8×8, 16×16, 32×32) с сохранением в PNG
+Comment[en]=A picture field (8×8, 16×16, 32×32) with PNG export
+Exec=ilahand_garden
+Icon=ilahandgarden
+Terminal=false
+Categories=Game;
+Keywords=garden;picture;game;ilahand;
+StartupNotify=true

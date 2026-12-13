@@ -1,0 +1,22 @@
+[package]
+name = "ilahand_garden"
+version = "0.1.0"
+edition = "2024"
+description = "IlahandGarden — игра-редактор поля из картинок с сохранением в PNG"
+license = "MIT"
+
+[[bin]]
+name = "ilahand_garden"
+path = "src/main.rs"
+
+[dependencies]
+eframe = "0.33"
+egui = "0.33"
+winit = { version = "0.30", default-features = false, features = ["x11"] }
+rfd = "0.18"
+image = { version = "0.25", default-features = false, features = ["png"] }
+
+# Обработка картинок и видео в зависимостях идёт быстро даже в debug-сборке
+# (её запускает ярлык на рабочем столе); свой код остаётся отладочным.
+[profile.dev.package."*"]
+opt-level = 2
