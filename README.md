@@ -1,6 +1,6 @@
 # IlahandGarden
 
-Игра-редактор поля из картинок: ставите картинки в клетки, собираете сцену
+Игра с полем из картинок: ставите картинки в клетки, собираете сцену
 и сохраняете результат в PNG. Интерфейс на английском языке.
 
 ## Установка (Ubuntu / Debian)
@@ -20,6 +20,28 @@ sudo apt install /tmp/ilahandgarden.deb
 Требования: Ubuntu 22.04+ или Debian с glibc 2.35+, X11 или Wayland,
 OpenGL. Пакет собран для `amd64`.
 
+### Установка конкретной версии
+
+Новый релиз не удаляет предыдущие: все версии остаются на странице
+[Releases](../../releases). Пакет нужной версии скачивается по ссылке вида
+
+```text
+https://github.com/ilahand/IlahandGarden/releases/download/v0.1.0/ilahandgarden_0.1.0-1_amd64.deb
+```
+
+и ставится так же:
+
+```bash
+sudo apt install ./ilahandgarden_0.1.0-1_amd64.deb
+```
+
+Если уже установлена более новая версия, `apt` покажет предупреждение
+о понижении версии (downgrade) и попросит подтверждение — это нормально.
+
+Ссылка `releases/latest/download/ilahandgarden_amd64.deb` всегда ведёт на
+самую новую версию, а ссылки с тегом (`releases/download/v0.1.0/...`)
+ведут на конкретную версию и не меняются.
+
 ## Запуск
 
 Из меню приложений («IlahandGarden») или командой:
@@ -33,6 +55,12 @@ ilahand_garden
 ```bash
 sudo apt remove ilahandgarden
 ```
+
+## Версии
+
+| Версия | Пакет |
+| --- | --- |
+| 0.1.0 | [ilahandgarden_0.1.0-1_amd64.deb](https://github.com/ilahand/IlahandGarden/releases/download/v0.1.0/ilahandgarden_0.1.0-1_amd64.deb) |
 
 ## Возможности
 
