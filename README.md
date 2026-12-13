@@ -1,22 +1,21 @@
 # IlahandGarden
 
-Игра с полем из картинок: ставите картинки в клетки, собираете сцену
-и сохраняете результат в PNG. Интерфейс на английском языке.
+A game with a field made of pictures: you place pictures in the cells, assemble the scene, and save the result as a PNG. The interface is in English.
 
-## Установка (Ubuntu / Debian)
+## Installation (Ubuntu / Debian)
 
-Одна команда — скачает последнюю версию и установит её:
+One command will download the latest version and install it:
 
 ```bash
 curl -fsSL https://raw.githubusercontent.com/ilahand/IlahandGarden/main/install.sh | bash
 ```
 
-Скрипт [`install.sh`](install.sh) находит `.deb` в последнем релизе,
-скачивает его и запускает `apt install`; зависимости `apt` подтянет сам.
-Имя пакета содержит версию, поэтому скрипт нужен, чтобы команда не менялась
-от релиза к релизу.
+The [`install.sh`](install.sh) script finds the `.deb` in the latest release,
+downloads it, and runs `apt install`; `apt` will handle the dependencies itself.
+The package name contains the version, so the script is needed so that the command doesn’t change
+from release to release.
 
-Если не хотите сразу запускать скачанный скрипт, сохраните и прочитайте его:
+If you don’t want to run the downloaded script right away, save and read it:
 
 ```bash
 curl -fsSL -o install.sh \
@@ -25,78 +24,73 @@ less install.sh
 bash install.sh
 ```
 
-### Вручную
+### Manually
 
-Откройте [Releases](../../releases), скачайте
-`ilahandgarden_<версия>-1_amd64.deb` и установите:
-Например:
+Open [Releases](../../releases), download
+`ilahandgarden_<version>-1_amd64.deb` and install:
+For example:
 
 ```bash
 sudo apt install ./ilahandgarden_0.1.0-1_amd64.deb
 ```
 
-Требования: Ubuntu 22.04+ или Debian с glibc 2.35+, X11 или Wayland,
-OpenGL. Пакет собран для `amd64`.
+Requirements: Ubuntu 22.04+ or Debian with glibc 2.35+, X11 or Wayland,
+OpenGL. The package is built for `amd64`.
 
-### Конкретная (в том числе старая) версия
+### Specific (including old) version
 
-Новый релиз не удаляет предыдущие: все версии остаются на странице
-[Releases](../../releases). Поставить определённую версию можно так:
+The new release does not delete previous ones: all versions remain on the
+[Releases](../../releases) page. You can specify a particular version like this:
 
 ```bash
 curl -fsSL https://raw.githubusercontent.com/ilahand/IlahandGarden/main/install.sh | bash -s -- v0.1.0
 ```
 
-Или скачать файл напрямую по ссылке с тегом:
+Or download the file directly via the link with the tag:
 
 ```text
 https://github.com/ilahand/IlahandGarden/releases/download/v0.1.0/ilahandgarden_0.1.0-1_amd64.deb
-```
-
-и установить:
+and install:
 
 ```bash
 sudo apt install ./ilahandgarden_0.1.0-1_amd64.deb
 ```
 
-Если уже установлена более новая версия, `apt` покажет предупреждение
-о понижении версии (downgrade) и попросит подтверждение — это нормально.
+If a newer version is already installed, `apt` will display a warning about a version downgrade (downgrade) and ask for confirmation — this is normal.
 
-## Запуск
+## Launch
 
-Из меню приложений («IlahandGarden») или командой:
+From the application menu (“IlahandGarden”) or by running the command:
 
 ```bash
 ilahand_garden
 ```
 
-## Удаление
+## Uninstall
 
 ```bash
 sudo apt remove ilahandgarden
 ```
 
-## Версии
+## Versions
 
-| Версия | Пакет |
+| Version | Package |
 | --- | --- |
 | 0.1.0 | [ilahandgarden_0.1.0-1_amd64.deb](https://github.com/ilahand/IlahandGarden/releases/download/v0.1.0/ilahandgarden_0.1.0-1_amd64.deb) |
 
-## Возможности
+## Features
 
-- Наборы картинок: Classic Set и другие;
-- поле 8×8, 16×16 или 32×32;
-- выделение клеток мышью, Shift, стрелками и Ctrl+цифрами;
-- Undo/Redo до 100 шагов;
-- сохранение всего поля в PNG (сторона около 2048 px).
+- Image sets: Classic Set and others;
+- field size: 8×8, 16×16, or 32×32;
+- selecting cells with the mouse, Shift, arrows, and Ctrl+numbers;
+- Undo/Redo up to 100 steps;
+- saving the entire field as a PNG (side length about 2048 px).
 
-Наборы — это только фильтр меню. В клетке хранится сама картинка, поэтому
-картинки из разных наборов можно свободно смешивать.
+Sets are just a menu filter. The image itself is stored in the cell, so images from different sets can be freely mixed.
 
-Картинку для выделенных клеток выбирают в правом меню. Для Classic Set
-работают горячие клавиши:
+The image for the selected cells is selected in the right menu. For Classic Set, the following hotkeys work:
 
-| Клавиши | Картинка |
+| Keys | Image |
 | ---     | --- |
 | Alt+G   | Grass |
 | Alt+G+1 | House |
@@ -108,13 +102,13 @@ sudo apt remove ilahandgarden
 | Alt+G+8 | Spruce |
 | Alt+G+9 | Outdoor table |
 | Alt+S   | Sand |
-| Alt+S+1…5, 7 | те же картинки на песке |
+| Alt+S+1…5, 7 | the same pictures on the sand |
 | Alt+W   | Sea |
 | Alt+W+5 | FunnyEgg in the sea |
 | Alt+W+6 | Boat in the sea |
 | Alt+W+7 | FormerMantis in the sea |
 
-## Сборка из исходников
+## Building from source
 
 ```bash
 git clone git@github.com:ilahand/IlahandGarden.git
@@ -123,25 +117,25 @@ cargo build --release
 ./target/release/ilahand_garden
 ```
 
-Сборка `.deb` (нужны `dpkg-deb`, `dpkg`, `binutils`):
+Building a `.deb` (you need `dpkg-deb`, `dpkg`, `binutils`):
 
 ```bash
 packaging/build-deb.sh
 ```
 
-Результат:
+Result:
 
-- `dist/ilahandgarden_<версия>-1_<арх>.deb` — пакет;
-- `dist/SHA256SUMS` — его контрольная сумма.
+- `dist/ilahandgarden_<version>-1_<arch>.deb` — the package;
+- `dist/SHA256SUMS` — its checksum.
 
-Эти два файла прикрепляют к GitHub Release с тегом `v<версия>`.
+These two files are attached to the GitHub Release with the tag `v<version>`.
 
-Чтобы пакет запускался на Ubuntu 22.04 и новее, собирайте его в контейнере:
+To make the package run on Ubuntu 22.04 and later, build it in a container:
 
 ```bash
 packaging/build-deb-in-docker.sh
 ```
 
-## Лицензия
+## License
 
-MIT, см. [LICENSE](LICENSE).
+MIT, see [LICENSE](LICENSE).
