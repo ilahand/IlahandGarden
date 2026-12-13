@@ -11,3 +11,4 @@ Terminal=false
 Categories=Game;
 Keywords=garden;picture;game;ilahand;
 StartupNotify=true
+StartupWMClass=ilahand_garden
