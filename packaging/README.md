@@ -80,7 +80,8 @@ newgrp docker
 
 ## Автор пакета и лицензия
 
-По умолчанию `Maintainer` — `Igor <igor@aspire.local>`. Переопределить без
+По умолчанию `Maintainer` — `Igor <368499443+ilahand@users.noreply.github.com>`
+(приватный адрес GitHub, личный email не публикуется). Переопределить без
 правки скрипта можно переменной окружения:
 
 ```bash

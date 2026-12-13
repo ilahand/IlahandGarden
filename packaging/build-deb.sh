@@ -21,7 +21,7 @@ PKG="ilahandgarden"
 BIN="ilahand_garden"
 ARCH="$(dpkg --print-architecture)"
 VERSION="$(sed -n 's/^version[[:space:]]*=[[:space:]]*"\([^"]*\)".*/\1/p' Cargo.toml | head -n1)"
-MAINTAINER="${DEB_MAINTAINER:-Igor <igor@aspire.local>}"
+MAINTAINER="${DEB_MAINTAINER:-Igor <368499443+ilahand@users.noreply.github.com>}"
 
 if [[ -z "$VERSION" ]]; then
     echo "Не удалось прочитать version из Cargo.toml" >&2
