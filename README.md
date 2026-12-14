@@ -90,25 +90,8 @@ sudo apt remove ilahandgarden
 
 Sets are just a menu filter. The image itself is stored in the cell, so images from different sets can be freely mixed.
 
-The image for the selected cells is selected in the right menu. For Classic Set, the following hotkeys work:
-
-| Keys | Image |
-| ---     | --- |
-| Alt+G   | Grass |
-| Alt+G+1 | House |
-| Alt+G+2 | House with berries |
-| Alt+G+3 | House with garden |
-| Alt+G+4 | Old house |
-| Alt+G+5 | FunnyEgg |
-| Alt+G+7 | FormerMantis |
-| Alt+G+8 | Spruce |
-| Alt+G+9 | Outdoor table |
-| Alt+S   | Sand |
-| Alt+S+1…5, 7 | the same pictures on the sand |
-| Alt+W   | Sea |
-| Alt+W+5 | FunnyEgg in the sea |
-| Alt+W+6 | Boat in the sea |
-| Alt+W+7 | FormerMantis in the sea |
+For multi-digit shortcuts, hold Alt and press the keys in order, for example
+Alt+G, then 1, then 0.
 
 ## Building from source
 
@@ -141,3 +124,4 @@ packaging/build-deb-in-docker.sh
 ## License
 
 MIT, see [LICENSE](LICENSE).
+

@@ -47,6 +47,12 @@ enum GardenTile {
     FormerMantis,
     SandFormerMantis,
     SeaFormerMantis,
+    GrassWithBoat,
+    SeaWithBridge,
+    BoatWithFunnyEgg,
+    BoatWithFormerMantis,
+    BoatWithFunnyEggOnTheSea,
+    BoatWithFormerMantisOnTheSea,
     // Summer Camping Set
     Campfire,
     Tent,
@@ -63,22 +69,42 @@ enum GardenTile {
     Snowman,
     Gift,
     Glacier,
+    GlacierWithFormerMantis,
+    GlacierWithFunnyEgg,
+    GlaciersWithFormerMantis,
+    GlaciersWithFunnyEgg,
     SnowWithCampfire,
     SnowWithOutdoorTable,
+    // Illyo City Set
+    BlockOfFlats,
+    Sauna,
+    SaunaWithFormerMantis,
+    SaunaWithFunnyEgg,
+    Streetlight,
+    StreetlightOnSand,
+    StreetlightInTheSea,
+    StreetlightWithFormerMantis,
+    StreetlightWithFormerMantisOnSand,
+    StreetlightWithFunnyEgg,
+    StreetlightWithFunnyEggOnSand,
+    // Island
+    Island,
+    IslandWithFormerMantis,
+    IslandWithFunnyEgg,
 }
 
 /// Комбинация клавиш для клетки классического набора:
-/// Alt+группа выбирает основную картинку, Alt+группа+цифра — её вариант.
+/// Alt+группа выбирает основную картинку, Alt+группа+цифры — её вариант.
 #[derive(Clone, Copy, PartialEq, Eq, Hash, Debug)]
 struct TileShortcut {
     group: egui::Key,
-    digit: Option<egui::Key>,
+    digits: &'static [egui::Key],
 }
 
 impl TileShortcut {
     fn label(self) -> String {
         let mut label = format!("Alt+{}", self.group.name());
-        if let Some(digit) = self.digit {
+        for digit in self.digits {
             label.push('+');
             label.push_str(digit.name());
         }
@@ -110,6 +136,12 @@ impl GardenTile {
         GardenTile::FormerMantis,
         GardenTile::SandFormerMantis,
         GardenTile::SeaFormerMantis,
+        GardenTile::GrassWithBoat,
+        GardenTile::SeaWithBridge,
+        GardenTile::BoatWithFunnyEgg,
+        GardenTile::BoatWithFormerMantis,
+        GardenTile::BoatWithFunnyEggOnTheSea,
+        GardenTile::BoatWithFormerMantisOnTheSea,
         GardenTile::Campfire,
         GardenTile::Tent,
         GardenTile::Snow,
@@ -124,8 +156,26 @@ impl GardenTile {
         GardenTile::Snowman,
         GardenTile::Gift,
         GardenTile::Glacier,
+        GardenTile::GlacierWithFormerMantis,
+        GardenTile::GlacierWithFunnyEgg,
+        GardenTile::GlaciersWithFormerMantis,
+        GardenTile::GlaciersWithFunnyEgg,
         GardenTile::SnowWithCampfire,
         GardenTile::SnowWithOutdoorTable,
+        GardenTile::BlockOfFlats,
+        GardenTile::Sauna,
+        GardenTile::SaunaWithFormerMantis,
+        GardenTile::SaunaWithFunnyEgg,
+        GardenTile::Streetlight,
+        GardenTile::StreetlightOnSand,
+        GardenTile::StreetlightInTheSea,
+        GardenTile::StreetlightWithFormerMantis,
+        GardenTile::StreetlightWithFormerMantisOnSand,
+        GardenTile::StreetlightWithFunnyEgg,
+        GardenTile::StreetlightWithFunnyEggOnSand,
+        GardenTile::Island,
+        GardenTile::IslandWithFormerMantis,
+        GardenTile::IslandWithFunnyEgg,
     ];
 
     fn label(self) -> &'static str {
@@ -150,6 +200,12 @@ impl GardenTile {
             GardenTile::FormerMantis => "FormerMantis",
             GardenTile::SandFormerMantis => "FormerMantis on sand",
             GardenTile::SeaFormerMantis => "FormerMantis in the sea",
+            GardenTile::GrassWithBoat => "Grass with boat",
+            GardenTile::SeaWithBridge => "Sea with bridge",
+            GardenTile::BoatWithFunnyEgg => "Boat with FunnyEgg",
+            GardenTile::BoatWithFormerMantis => "Boat with FormerMantis",
+            GardenTile::BoatWithFunnyEggOnTheSea => "Boat with FunnyEgg in the sea",
+            GardenTile::BoatWithFormerMantisOnTheSea => "Boat with FormerMantis in the sea",
             GardenTile::Campfire => "Campfire",
             GardenTile::Tent => "Tent",
             GardenTile::Snow => "Snow",
@@ -164,8 +220,28 @@ impl GardenTile {
             GardenTile::Snowman => "Snowman",
             GardenTile::Gift => "Gift",
             GardenTile::Glacier => "Candy cane",
+            GardenTile::GlacierWithFormerMantis => "Candy cane with FormerMantis",
+            GardenTile::GlacierWithFunnyEgg => "Candy cane with FunnyEgg",
+            GardenTile::GlaciersWithFormerMantis => "Candy canes with FormerMantis",
+            GardenTile::GlaciersWithFunnyEgg => "Candy canes with FunnyEgg",
             GardenTile::SnowWithCampfire => "Campfire",
             GardenTile::SnowWithOutdoorTable => "Outdoor table",
+            GardenTile::BlockOfFlats => "Block of flats",
+            GardenTile::Sauna => "Sauna",
+            GardenTile::SaunaWithFormerMantis => "Sauna with FormerMantis",
+            GardenTile::SaunaWithFunnyEgg => "Sauna with FunnyEgg",
+            GardenTile::Streetlight => "Streetlight",
+            GardenTile::StreetlightOnSand => "Streetlight on sand",
+            GardenTile::StreetlightInTheSea => "Streetlight in the sea",
+            GardenTile::StreetlightWithFormerMantis => "Streetlight with FormerMantis",
+            GardenTile::StreetlightWithFormerMantisOnSand => {
+                "Streetlight with FormerMantis on sand"
+            }
+            GardenTile::StreetlightWithFunnyEgg => "Streetlight with FunnyEgg",
+            GardenTile::StreetlightWithFunnyEggOnSand => "Streetlight with FunnyEgg on sand",
+            GardenTile::Island => "Island",
+            GardenTile::IslandWithFormerMantis => "Island with FormerMantis",
+            GardenTile::IslandWithFunnyEgg => "Island with FunnyEgg",
         }
     }
 
@@ -173,29 +249,54 @@ impl GardenTile {
     /// У клеток других наборов (костёр, палатка, ёлки) её нет.
     fn classic_shortcut(self) -> Option<TileShortcut> {
         use egui::Key;
-        let shortcut = |group, digit| TileShortcut { group, digit };
+        fn shortcut(group: egui::Key, digits: &'static [egui::Key]) -> TileShortcut {
+            TileShortcut { group, digits }
+        }
         Some(match self {
-            GardenTile::Grass => shortcut(Key::G, None),
-            GardenTile::Spruce => shortcut(Key::G, Some(Key::Num8)),
-            GardenTile::OutdoorTable => shortcut(Key::G, Some(Key::Num9)),
-            GardenTile::Sand => shortcut(Key::S, None),
-            GardenTile::Sea => shortcut(Key::W, None),
-            GardenTile::BoatSea => shortcut(Key::W, Some(Key::Num6)),
-            GardenTile::OldHouse => shortcut(Key::G, Some(Key::Num4)),
-            GardenTile::House1 => shortcut(Key::G, Some(Key::Num1)),
-            GardenTile::WildBerries => shortcut(Key::G, Some(Key::Num2)),
-            GardenTile::Garden => shortcut(Key::G, Some(Key::Num3)),
-            GardenTile::FunnyEgg => shortcut(Key::G, Some(Key::Num5)),
-            GardenTile::FormerMantis => shortcut(Key::G, Some(Key::Num7)),
-            GardenTile::SandFunnyEgg => shortcut(Key::S, Some(Key::Num5)),
-            GardenTile::SandFormerMantis => shortcut(Key::S, Some(Key::Num7)),
-            GardenTile::SandOldHouse => shortcut(Key::S, Some(Key::Num4)),
-            GardenTile::SandHouse1 => shortcut(Key::S, Some(Key::Num1)),
-            GardenTile::SandWildBerries => shortcut(Key::S, Some(Key::Num2)),
-            GardenTile::SandGarden => shortcut(Key::S, Some(Key::Num3)),
-            GardenTile::SeaFunnyEgg => shortcut(Key::W, Some(Key::Num5)),
-            GardenTile::SeaFormerMantis => shortcut(Key::W, Some(Key::Num7)),
+            GardenTile::Grass => shortcut(Key::G, &[]),
+            GardenTile::Spruce => shortcut(Key::G, &[Key::Num8]),
+            GardenTile::OutdoorTable => shortcut(Key::G, &[Key::Num9]),
+            GardenTile::Sand => shortcut(Key::S, &[]),
+            GardenTile::Sea => shortcut(Key::W, &[]),
+            GardenTile::BoatSea => shortcut(Key::W, &[Key::Num6]),
+            GardenTile::OldHouse => shortcut(Key::G, &[Key::Num4]),
+            GardenTile::House1 => shortcut(Key::G, &[Key::Num1]),
+            GardenTile::WildBerries => shortcut(Key::G, &[Key::Num2]),
+            GardenTile::Garden => shortcut(Key::G, &[Key::Num3]),
+            GardenTile::FunnyEgg => shortcut(Key::G, &[Key::Num5]),
+            GardenTile::FormerMantis => shortcut(Key::G, &[Key::Num7]),
+            GardenTile::SandFunnyEgg => shortcut(Key::S, &[Key::Num5]),
+            GardenTile::SandFormerMantis => shortcut(Key::S, &[Key::Num7]),
+            GardenTile::SandOldHouse => shortcut(Key::S, &[Key::Num4]),
+            GardenTile::SandHouse1 => shortcut(Key::S, &[Key::Num1]),
+            GardenTile::SandWildBerries => shortcut(Key::S, &[Key::Num2]),
+            GardenTile::SandGarden => shortcut(Key::S, &[Key::Num3]),
+            GardenTile::SeaFunnyEgg => shortcut(Key::W, &[Key::Num5]),
+            GardenTile::SeaFormerMantis => shortcut(Key::W, &[Key::Num7]),
+            GardenTile::GrassWithBoat => shortcut(Key::G, &[Key::Num6]),
+            GardenTile::SeaWithBridge => shortcut(Key::W, &[Key::Num1, Key::Num3]),
+            GardenTile::BoatWithFunnyEgg => shortcut(Key::G, &[Key::Num1, Key::Num0]),
+            GardenTile::BoatWithFormerMantis => shortcut(Key::G, &[Key::Num1, Key::Num2]),
+            GardenTile::BoatWithFunnyEggOnTheSea => shortcut(Key::W, &[Key::Num1, Key::Num0]),
+            GardenTile::BoatWithFormerMantisOnTheSea => shortcut(Key::W, &[Key::Num1, Key::Num2]),
             _ => return None,
+        })
+    }
+
+    fn classic_tile_for_shortcut(group: egui::Key, digits: &[egui::Key]) -> Option<GardenTile> {
+        GardenTile::ALL.iter().copied().find(|tile| {
+            tile.classic_shortcut()
+                .is_some_and(|shortcut| shortcut.group == group && shortcut.digits == digits)
+        })
+    }
+
+    fn has_longer_classic_shortcut(group: egui::Key, digits: &[egui::Key]) -> bool {
+        GardenTile::ALL.iter().any(|tile| {
+            tile.classic_shortcut().is_some_and(|shortcut| {
+                shortcut.group == group
+                    && shortcut.digits.len() > digits.len()
+                    && shortcut.digits.starts_with(digits)
+            })
         })
     }
 }
@@ -222,6 +323,12 @@ const CLASSIC_SET_TILES: &[GardenTile] = &[
     GardenTile::FormerMantis,
     GardenTile::SandFormerMantis,
     GardenTile::SeaFormerMantis,
+    GardenTile::GrassWithBoat,
+    GardenTile::SeaWithBridge,
+    GardenTile::BoatWithFunnyEgg,
+    GardenTile::BoatWithFormerMantis,
+    GardenTile::BoatWithFunnyEggOnTheSea,
+    GardenTile::BoatWithFormerMantisOnTheSea,
 ];
 
 /// Картинки рождественского набора — только для показа в меню.
@@ -232,6 +339,10 @@ const CHRISTMAS_SET_TILES: &[GardenTile] = &[
     GardenTile::Snowman,
     GardenTile::Gift,
     GardenTile::Glacier,
+    GardenTile::GlacierWithFormerMantis,
+    GardenTile::GlacierWithFunnyEgg,
+    GardenTile::GlaciersWithFormerMantis,
+    GardenTile::GlaciersWithFunnyEgg,
     GardenTile::SnowWithCampfire,
     GardenTile::SnowWithOutdoorTable,
     GardenTile::SnowWithOldHouse,
@@ -245,12 +356,36 @@ const CHRISTMAS_SET_TILES: &[GardenTile] = &[
 /// Картинки летнего набора — только для показа в меню.
 const SUMMER_CAMPING_SET_TILES: &[GardenTile] = &[GardenTile::Campfire, GardenTile::Tent];
 
+/// Картинки набора Illyo City Set — только для показа в меню.
+const ILLYO_CITY_SET_TILES: &[GardenTile] = &[
+    GardenTile::BlockOfFlats,
+    GardenTile::Sauna,
+    GardenTile::SaunaWithFormerMantis,
+    GardenTile::SaunaWithFunnyEgg,
+    GardenTile::Streetlight,
+    GardenTile::StreetlightOnSand,
+    GardenTile::StreetlightInTheSea,
+    GardenTile::StreetlightWithFormerMantis,
+    GardenTile::StreetlightWithFormerMantisOnSand,
+    GardenTile::StreetlightWithFunnyEgg,
+    GardenTile::StreetlightWithFunnyEggOnSand,
+];
+
+/// Картинки набора Island — только для показа в меню.
+const ISLAND_SET_TILES: &[GardenTile] = &[
+    GardenTile::Island,
+    GardenTile::IslandWithFormerMantis,
+    GardenTile::IslandWithFunnyEgg,
+];
+
 /// Наборы существуют только визуально: это подписи и списки картинок
 /// для меню. В клетках поля набор не хранится — только сама картинка.
 const PICTURE_SETS: &[(&str, &[GardenTile])] = &[
     ("Classic Set", CLASSIC_SET_TILES),
     ("Christmas Set 2027", CHRISTMAS_SET_TILES),
     ("Summer Camping Set", SUMMER_CAMPING_SET_TILES),
+    ("Illyo City Set", ILLYO_CITY_SET_TILES),
+    ("Island", ISLAND_SET_TILES),
 ];
 
 /// Выделенные клетки поля. Размер поля может быть любым из `FIELD_SIZES`,
@@ -337,8 +472,10 @@ struct App {
     board_zoom: f32,
     board_pan: egui::Vec2,
     /// Группа (Alt+G / Alt+S / Alt+W), выбранная последней,
-    /// чтобы следующая цифра выбрала вариант внутри неё.
+    /// чтобы следующие цифры выбрали вариант внутри неё.
     classic_group: Option<egui::Key>,
+    /// Уже набранные цифры после группы (например, «1» перед «0»).
+    classic_digits: Vec<egui::Key>,
     /// Готовые текстуры для каждой картинки.
     tile_textures: HashMap<GardenTile, egui::TextureHandle>,
     garden_tiles: Vec<GardenTile>,
@@ -374,6 +511,7 @@ impl App {
             board_zoom: MIN_BOARD_ZOOM,
             board_pan: egui::Vec2::ZERO,
             classic_group: None,
+            classic_digits: Vec::new(),
             tile_textures,
             garden_tiles: vec![GardenTile::Grass; DEFAULT_GARDEN_CELLS],
             garden_selection: GardenSelection::default(),
@@ -1049,9 +1187,23 @@ impl App {
 
         // Комбинации Classic Set работают всегда: выбранный набор — только
         // фильтр меню и на поле не влияет.
-        // Если Alt отпущен, цепочка «буква, затем цифра» закончилась.
+        // Если Alt отпущен, цепочка «буква, затем цифры» закончилась:
+        // применяем набранное, если это короткий вариант вроде Alt+G+1.
         if !ctx.input(|input| input.modifiers.alt) {
+            let pending = if self.classic_digits.is_empty() {
+                None
+            } else {
+                self.classic_group.and_then(|group| {
+                    GardenTile::classic_tile_for_shortcut(group, &self.classic_digits)
+                })
+            };
             self.classic_group = None;
+            self.classic_digits.clear();
+            if let Some(tile) = pending {
+                if !self.garden_selection.is_empty() {
+                    self.apply_pick(tile);
+                }
+            }
             return;
         }
 
@@ -1060,35 +1212,77 @@ impl App {
             let pressed = ctx.input_mut(|input| input.consume_key(egui::Modifiers::ALT, group));
             if pressed {
                 self.classic_group = Some(group);
-                // Основа группы — первая картинка с этой буквой без цифры.
-                chosen = GardenTile::ALL.iter().copied().find(|tile| {
-                    tile.classic_shortcut()
-                        .is_some_and(|shortcut| shortcut.group == group && shortcut.digit.is_none())
-                });
+                self.classic_digits.clear();
+                // Основа группы — первая картинка с этой буквой без цифр.
+                chosen = GardenTile::classic_tile_for_shortcut(group, &[]);
             }
         }
-        for digit in [
-            egui::Key::Num1,
-            egui::Key::Num2,
-            egui::Key::Num3,
-            egui::Key::Num4,
-            egui::Key::Num5,
-            egui::Key::Num6,
-            egui::Key::Num7,
-            egui::Key::Num8,
-            egui::Key::Num9,
-        ] {
-            let pressed = ctx.input_mut(|input| input.consume_key(egui::Modifiers::ALT, digit));
-            if !pressed {
+
+        let digits: Vec<egui::Key> = ctx.input_mut(|input| {
+            let mut digits = Vec::new();
+            input.events.retain(|event| {
+                if let egui::Event::Key {
+                    key,
+                    pressed: true,
+                    modifiers,
+                    ..
+                } = event
+                {
+                    if modifiers.matches_logically(egui::Modifiers::ALT) && is_digit_key(*key) {
+                        digits.push(*key);
+                        return false;
+                    }
+                }
+                true
+            });
+            digits
+        });
+
+        for digit in digits {
+            let Some(group) = self.classic_group else {
                 continue;
-            }
-            if let Some(group) = self.classic_group {
-                if let Some(tile) = GardenTile::ALL.iter().copied().find(|tile| {
-                    tile.classic_shortcut().is_some_and(|shortcut| {
-                        shortcut.group == group && shortcut.digit == Some(digit)
-                    })
-                }) {
+            };
+            let mut candidate = self.classic_digits.clone();
+            candidate.push(digit);
+            let exact = GardenTile::classic_tile_for_shortcut(group, &candidate);
+            let has_longer = GardenTile::has_longer_classic_shortcut(group, &candidate);
+            if exact.is_some() || has_longer {
+                self.classic_digits = candidate;
+                if let Some(tile) = exact {
+                    if has_longer {
+                        // Например, Alt+G+1: ждём вторую цифру (0 или 2)
+                        // либо отпускание Alt, чтобы выбрать House.
+                        chosen = None;
+                    } else {
+                        chosen = Some(tile);
+                        self.classic_digits.clear();
+                    }
+                } else {
+                    chosen = None;
+                }
+            } else {
+                // Текущая пара цифр не подходит. Если до неё уже был
+                // готовый короткий вариант, применяем его, а новую цифру
+                // пробуем как начало следующей комбинации.
+                if let Some(tile) =
+                    GardenTile::classic_tile_for_shortcut(group, &self.classic_digits)
+                {
                     chosen = Some(tile);
+                }
+                self.classic_digits.clear();
+                let single = [digit];
+                let exact = GardenTile::classic_tile_for_shortcut(group, &single);
+                let has_longer = GardenTile::has_longer_classic_shortcut(group, &single);
+                if let Some(tile) = exact {
+                    if has_longer {
+                        self.classic_digits.push(digit);
+                        chosen = None;
+                    } else {
+                        chosen = Some(tile);
+                    }
+                } else if has_longer {
+                    self.classic_digits.push(digit);
+                    chosen = None;
                 }
             }
         }
@@ -1219,6 +1413,22 @@ impl App {
     }
 }
 
+fn is_digit_key(key: egui::Key) -> bool {
+    matches!(
+        key,
+        egui::Key::Num0
+            | egui::Key::Num1
+            | egui::Key::Num2
+            | egui::Key::Num3
+            | egui::Key::Num4
+            | egui::Key::Num5
+            | egui::Key::Num6
+            | egui::Key::Num7
+            | egui::Key::Num8
+            | egui::Key::Num9
+    )
+}
+
 impl eframe::App for App {
     fn update(&mut self, ctx: &egui::Context, _frame: &mut eframe::Frame) {
         self.poll_garden_save(ctx);
@@ -1346,6 +1556,30 @@ fn tile_image(tile: GardenTile) -> (&'static str, &'static [u8]) {
             "sea_with_former_mantis_ilahand",
             include_bytes!("../assets/sea_with_former_mantis_ilahand.png"),
         ),
+        GardenTile::GrassWithBoat => (
+            "grass_with_boat",
+            include_bytes!("../assets/classic/grass_with_boat.png"),
+        ),
+        GardenTile::SeaWithBridge => (
+            "sea_with_bridge",
+            include_bytes!("../assets/classic/sea_with_bridge.png"),
+        ),
+        GardenTile::BoatWithFunnyEgg => (
+            "boat_with_funny_egg",
+            include_bytes!("../assets/classic/boat_with_funny_egg.png"),
+        ),
+        GardenTile::BoatWithFormerMantis => (
+            "boat_with_former_mantis",
+            include_bytes!("../assets/classic/boat_with_former_mantis.png"),
+        ),
+        GardenTile::BoatWithFunnyEggOnTheSea => (
+            "boat_with_funny_egg_on_the_sea",
+            include_bytes!("../assets/classic/boat_with_funny_egg_on_the_sea.png"),
+        ),
+        GardenTile::BoatWithFormerMantisOnTheSea => (
+            "boat_with_former_mantis_on_the_sea",
+            include_bytes!("../assets/classic/boat_with_former_mantis_on_the_sea.png"),
+        ),
         GardenTile::Campfire => (
             "campfire",
             include_bytes!("../assets/summer_camping/campfire.png"),
@@ -1360,6 +1594,22 @@ fn tile_image(tile: GardenTile) -> (&'static str, &'static [u8]) {
         GardenTile::Glacier => (
             "glacier",
             include_bytes!("../assets/christmas_2027/glacier.png"),
+        ),
+        GardenTile::GlacierWithFormerMantis => (
+            "glacier_with_former_mantis",
+            include_bytes!("../assets/christmas_2027/glacier_with_former_mantis.png"),
+        ),
+        GardenTile::GlacierWithFunnyEgg => (
+            "glacier_with_funny_egg",
+            include_bytes!("../assets/christmas_2027/glacier_with_funny_egg.png"),
+        ),
+        GardenTile::GlaciersWithFormerMantis => (
+            "glaciers_with_former_mantis",
+            include_bytes!("../assets/christmas_2027/glaciers_with_former_mantis.png"),
+        ),
+        GardenTile::GlaciersWithFunnyEgg => (
+            "glaciers_with_funny_egg",
+            include_bytes!("../assets/christmas_2027/glaciers_with_funny_egg.png"),
         ),
         GardenTile::SnowWithCampfire => (
             "snow_with_campfire",
@@ -1400,6 +1650,56 @@ fn tile_image(tile: GardenTile) -> (&'static str, &'static [u8]) {
         GardenTile::SnowWithFormerMantis => (
             "snow_with_former_mantis",
             include_bytes!("../assets/christmas_2027/snow_with_former_mantis.png"),
+        ),
+        GardenTile::BlockOfFlats => (
+            "block_of_flats",
+            include_bytes!("../assets/illyo_city/block_of_flats.png"),
+        ),
+        GardenTile::Sauna => ("sauna", include_bytes!("../assets/illyo_city/sauna.png")),
+        GardenTile::SaunaWithFormerMantis => (
+            "sauna_with_former_mantis",
+            include_bytes!("../assets/illyo_city/sauna_with_former_mantis.png"),
+        ),
+        GardenTile::SaunaWithFunnyEgg => (
+            "sauna_with_funny_egg",
+            include_bytes!("../assets/illyo_city/sauna_with_funny_egg.png"),
+        ),
+        GardenTile::Streetlight => (
+            "streetlight",
+            include_bytes!("../assets/illyo_city/streetlight.png"),
+        ),
+        GardenTile::StreetlightOnSand => (
+            "streetlight_on_sand",
+            include_bytes!("../assets/illyo_city/streetlight_on_sand.png"),
+        ),
+        GardenTile::StreetlightInTheSea => (
+            "streetlight_in_the_sea",
+            include_bytes!("../assets/illyo_city/streetlight_in_the_sea.png"),
+        ),
+        GardenTile::StreetlightWithFormerMantis => (
+            "streetlight_with_former_mantis",
+            include_bytes!("../assets/illyo_city/streetlight_with_former_mantis.png"),
+        ),
+        GardenTile::StreetlightWithFormerMantisOnSand => (
+            "streetlight_with_former_mantis_on_sand",
+            include_bytes!("../assets/illyo_city/streetlight_with_former_mantis_on_sand.png"),
+        ),
+        GardenTile::StreetlightWithFunnyEgg => (
+            "streetlight_with_funny_egg",
+            include_bytes!("../assets/illyo_city/streetlight_with_funny_egg.png"),
+        ),
+        GardenTile::StreetlightWithFunnyEggOnSand => (
+            "streetlight_with_funny_egg_on_sand",
+            include_bytes!("../assets/illyo_city/streetlight_with_funny_egg_on_sand.png"),
+        ),
+        GardenTile::Island => ("island", include_bytes!("../assets/island/island.png")),
+        GardenTile::IslandWithFormerMantis => (
+            "island_with_former_mantis",
+            include_bytes!("../assets/island/island_with_former_mantis.png"),
+        ),
+        GardenTile::IslandWithFunnyEgg => (
+            "island_with_funny_egg",
+            include_bytes!("../assets/island/island_with_funny_egg.png"),
         ),
     }
 }
@@ -1616,6 +1916,8 @@ mod ui_smoke_tests {
         assert!(texts.iter().any(|text| text == "Classic Set"));
         assert!(texts.iter().any(|text| text == "Christmas Set 2027"));
         assert!(texts.iter().any(|text| text == "Summer Camping Set"));
+        assert!(texts.iter().any(|text| text == "Illyo City Set"));
+        assert!(texts.iter().any(|text| text == "Island"));
     }
 
     #[test]
@@ -1681,6 +1983,16 @@ mod ui_smoke_tests {
             (GardenTile::Snowman, "snowman"),
             (GardenTile::Gift, "gift"),
             (GardenTile::Glacier, "glacier"),
+            (
+                GardenTile::GlacierWithFormerMantis,
+                "glacier_with_former_mantis",
+            ),
+            (GardenTile::GlacierWithFunnyEgg, "glacier_with_funny_egg"),
+            (
+                GardenTile::GlaciersWithFormerMantis,
+                "glaciers_with_former_mantis",
+            ),
+            (GardenTile::GlaciersWithFunnyEgg, "glaciers_with_funny_egg"),
             (GardenTile::SnowWithCampfire, "snow_with_campfire"),
             (GardenTile::SnowWithOutdoorTable, "snow_with_outdoor_table"),
             (GardenTile::SnowWithOldHouse, "snow_with_old_house"),
@@ -1717,6 +2029,70 @@ mod ui_smoke_tests {
             "Christmas tree with a gift"
         );
         assert_eq!(GardenTile::Glacier.label(), "Candy cane");
+        assert_eq!(
+            GardenTile::GlacierWithFormerMantis.label(),
+            "Candy cane with FormerMantis"
+        );
+        assert_eq!(
+            GardenTile::GlacierWithFunnyEgg.label(),
+            "Candy cane with FunnyEgg"
+        );
+        assert_eq!(
+            GardenTile::GlaciersWithFormerMantis.label(),
+            "Candy canes with FormerMantis"
+        );
+        assert_eq!(
+            GardenTile::GlaciersWithFunnyEgg.label(),
+            "Candy canes with FunnyEgg"
+        );
+    }
+
+    #[test]
+    fn classic_set_uses_all_boat_and_bridge_pictures() {
+        let expected = [
+            (
+                GardenTile::GrassWithBoat,
+                "grass_with_boat",
+                "Grass with boat",
+            ),
+            (
+                GardenTile::SeaWithBridge,
+                "sea_with_bridge",
+                "Sea with bridge",
+            ),
+            (
+                GardenTile::BoatWithFunnyEgg,
+                "boat_with_funny_egg",
+                "Boat with FunnyEgg",
+            ),
+            (
+                GardenTile::BoatWithFormerMantis,
+                "boat_with_former_mantis",
+                "Boat with FormerMantis",
+            ),
+            (
+                GardenTile::BoatWithFunnyEggOnTheSea,
+                "boat_with_funny_egg_on_the_sea",
+                "Boat with FunnyEgg in the sea",
+            ),
+            (
+                GardenTile::BoatWithFormerMantisOnTheSea,
+                "boat_with_former_mantis_on_the_sea",
+                "Boat with FormerMantis in the sea",
+            ),
+        ];
+        for (tile, name, label) in expected {
+            let (actual_name, bytes) = tile_image(tile);
+            assert_eq!(actual_name, name, "wrong classic picture for {:?}", tile);
+            assert_eq!(tile.label(), label);
+            let image = image::load_from_memory(bytes)
+                .unwrap_or_else(|_| panic!("classic picture for {:?} must be a valid PNG", tile));
+            assert!(
+                image.width() > 0 && image.height() > 0,
+                "classic picture for {:?} must not be empty",
+                tile
+            );
+        }
     }
 
     #[test]
@@ -1753,6 +2129,98 @@ mod ui_smoke_tests {
         let image = image::load_from_memory(bytes).unwrap();
         assert!(image.width() > 0 && image.height() > 0);
         assert_eq!(GardenTile::Tent.label(), "Tent");
+    }
+
+    #[test]
+    fn illyo_city_set_uses_all_city_pictures() {
+        let expected = [
+            (GardenTile::BlockOfFlats, "block_of_flats", "Block of flats"),
+            (GardenTile::Sauna, "sauna", "Sauna"),
+            (
+                GardenTile::SaunaWithFormerMantis,
+                "sauna_with_former_mantis",
+                "Sauna with FormerMantis",
+            ),
+            (
+                GardenTile::SaunaWithFunnyEgg,
+                "sauna_with_funny_egg",
+                "Sauna with FunnyEgg",
+            ),
+            (GardenTile::Streetlight, "streetlight", "Streetlight"),
+            (
+                GardenTile::StreetlightOnSand,
+                "streetlight_on_sand",
+                "Streetlight on sand",
+            ),
+            (
+                GardenTile::StreetlightInTheSea,
+                "streetlight_in_the_sea",
+                "Streetlight in the sea",
+            ),
+            (
+                GardenTile::StreetlightWithFormerMantis,
+                "streetlight_with_former_mantis",
+                "Streetlight with FormerMantis",
+            ),
+            (
+                GardenTile::StreetlightWithFormerMantisOnSand,
+                "streetlight_with_former_mantis_on_sand",
+                "Streetlight with FormerMantis on sand",
+            ),
+            (
+                GardenTile::StreetlightWithFunnyEgg,
+                "streetlight_with_funny_egg",
+                "Streetlight with FunnyEgg",
+            ),
+            (
+                GardenTile::StreetlightWithFunnyEggOnSand,
+                "streetlight_with_funny_egg_on_sand",
+                "Streetlight with FunnyEgg on sand",
+            ),
+        ];
+        for (tile, name, label) in expected {
+            let (actual_name, bytes) = tile_image(tile);
+            assert_eq!(actual_name, name, "wrong city picture for {:?}", tile);
+            assert_eq!(tile.label(), label);
+            let image = image::load_from_memory(bytes)
+                .unwrap_or_else(|_| panic!("city picture for {:?} must be a valid PNG", tile));
+            assert!(
+                image.width() > 0 && image.height() > 0,
+                "city picture for {:?} must not be empty",
+                tile
+            );
+        }
+        assert_eq!(ILLYO_CITY_SET_TILES.len(), expected.len());
+    }
+
+    #[test]
+    fn island_set_uses_all_island_pictures() {
+        let expected = [
+            (GardenTile::Island, "island", "Island"),
+            (
+                GardenTile::IslandWithFormerMantis,
+                "island_with_former_mantis",
+                "Island with FormerMantis",
+            ),
+            (
+                GardenTile::IslandWithFunnyEgg,
+                "island_with_funny_egg",
+                "Island with FunnyEgg",
+            ),
+        ];
+        for (tile, name, label) in expected {
+            let (actual_name, bytes) = tile_image(tile);
+            assert_eq!(actual_name, name, "wrong island picture for {:?}", tile);
+            assert_eq!(tile.label(), label);
+            let image = image::load_from_memory(bytes)
+                .unwrap_or_else(|_| panic!("island picture for {:?} must be a valid PNG", tile));
+            assert!(
+                image.width() > 0 && image.height() > 0,
+                "island picture for {:?} must not be empty",
+                tile
+            );
+        }
+        assert_eq!(ISLAND_SET_TILES.len(), expected.len());
     }
 
     #[test]
@@ -1950,16 +2418,18 @@ mod ui_smoke_tests {
         ctx.set_pixels_per_point(1.0);
         let mut app = App::new(&ctx);
         for (set_index, expected_choices, present, absent) in [
-            (0, 20, "Grass", None),
-            (1, 14, "Snow", Some("Grass")),
+            (0, 26, "Grass", None),
+            (1, 18, "Snow", Some("Grass")),
             (2, 2, "Campfire", Some("Grass")),
+            (3, 11, "Block of flats", Some("Grass")),
+            (4, 3, "Island", Some("Grass")),
         ] {
             app.picture_set = set_index;
             app.garden_selection = GardenSelection::one(0);
             let input = egui::RawInput {
                 screen_rect: Some(egui::Rect::from_min_size(
                     egui::Pos2::ZERO,
-                    egui::vec2(760.0, 3800.0),
+                    egui::vec2(760.0, 6000.0),
                 )),
                 ..Default::default()
             };
@@ -2491,8 +2961,8 @@ mod ui_smoke_tests {
                 ),
             }
         }
-        assert_eq!(seen.len(), 20, "Classic Set must have 20 pictures");
-        assert_eq!(CLASSIC_SET_TILES.len(), 20);
+        assert_eq!(seen.len(), 26, "Classic Set must have 26 pictures");
+        assert_eq!(CLASSIC_SET_TILES.len(), 26);
     }
 
     fn press_alt(app: &mut App, ctx: &egui::Context, keys: &[egui::Key]) {
@@ -2512,6 +2982,17 @@ mod ui_smoke_tests {
                     modifiers: egui::Modifiers::ALT,
                 })
                 .collect(),
+            ..Default::default()
+        };
+        let _ = ctx.run(input, |ctx| app.handle_shortcuts(ctx));
+    }
+
+    fn release_alt(app: &mut App, ctx: &egui::Context) {
+        let input = egui::RawInput {
+            screen_rect: Some(egui::Rect::from_min_size(
+                egui::Pos2::ZERO,
+                egui::vec2(760.0, 560.0),
+            )),
             ..Default::default()
         };
         let _ = ctx.run(input, |ctx| app.handle_shortcuts(ctx));
@@ -2542,6 +3023,65 @@ mod ui_smoke_tests {
         // Alt+W+6 — лодка в море.
         press_alt(&mut app, &ctx, &[egui::Key::W, egui::Key::Num6]);
         assert_eq!(app.garden_tiles[0], GardenTile::BoatSea);
+
+        press_alt(&mut app, &ctx, &[egui::Key::G, egui::Key::Num6]);
+        assert_eq!(app.garden_tiles[0], GardenTile::GrassWithBoat);
+        press_alt(
+            &mut app,
+            &ctx,
+            &[egui::Key::G, egui::Key::Num1, egui::Key::Num0],
+        );
+        assert_eq!(app.garden_tiles[0], GardenTile::BoatWithFunnyEgg);
+        press_alt(
+            &mut app,
+            &ctx,
+            &[egui::Key::G, egui::Key::Num1, egui::Key::Num2],
+        );
+        assert_eq!(app.garden_tiles[0], GardenTile::BoatWithFormerMantis);
+        press_alt(
+            &mut app,
+            &ctx,
+            &[egui::Key::W, egui::Key::Num1, egui::Key::Num3],
+        );
+        assert_eq!(app.garden_tiles[0], GardenTile::SeaWithBridge);
+        press_alt(
+            &mut app,
+            &ctx,
+            &[egui::Key::W, egui::Key::Num1, egui::Key::Num0],
+        );
+        assert_eq!(app.garden_tiles[0], GardenTile::BoatWithFunnyEggOnTheSea);
+        press_alt(
+            &mut app,
+            &ctx,
+            &[egui::Key::W, egui::Key::Num1, egui::Key::Num2],
+        );
+        assert_eq!(
+            app.garden_tiles[0],
+            GardenTile::BoatWithFormerMantisOnTheSea
+        );
+    }
+
+    #[test]
+    fn classic_two_digit_shortcuts_select_digits_one_by_one() {
+        let ctx = egui::Context::default();
+        ctx.set_pixels_per_point(1.0);
+        let mut app = App::new(&ctx);
+        app.garden_selection = GardenSelection::one(0);
+
+        press_alt(&mut app, &ctx, &[egui::Key::G]);
+        press_alt(&mut app, &ctx, &[egui::Key::Num1]);
+        assert_eq!(app.garden_tiles[0], GardenTile::Grass);
+        press_alt(&mut app, &ctx, &[egui::Key::Num0]);
+        assert_eq!(app.garden_tiles[0], GardenTile::BoatWithFunnyEgg);
+
+        press_alt(&mut app, &ctx, &[egui::Key::G, egui::Key::Num1]);
+        assert_eq!(app.garden_tiles[0], GardenTile::BoatWithFunnyEgg);
+        release_alt(&mut app, &ctx);
+        assert_eq!(app.garden_tiles[0], GardenTile::House1);
+
+        press_alt(&mut app, &ctx, &[egui::Key::W, egui::Key::Num1]);
+        release_alt(&mut app, &ctx);
+        assert_eq!(app.garden_tiles[0], GardenTile::House1);
     }
 
     #[test]
@@ -2583,7 +3123,7 @@ mod ui_smoke_tests {
         let input = egui::RawInput {
             screen_rect: Some(egui::Rect::from_min_size(
                 egui::Pos2::ZERO,
-                egui::vec2(760.0, 3800.0),
+                egui::vec2(760.0, 6000.0),
             )),
             ..Default::default()
         };
@@ -2597,7 +3137,7 @@ mod ui_smoke_tests {
             })
             .count();
         assert_eq!(
-            choices, 20,
+            choices, 26,
             "the right menu must stay open after a picture is applied"
         );
     }
