@@ -20,7 +20,7 @@ packaging/build-deb.sh
 
 Готовые файлы:
 
-- `dist/ilahandgarden_0.1.1-1_amd64.deb` — пакет с версией в имени;
+- `dist/ilahandgarden_1.1.1-1_amd64.deb` — пакет с версией в имени;
 - `dist/SHA256SUMS` — его контрольная сумма.
 
 Оба файла прикрепляют к GitHub Release.
@@ -34,7 +34,7 @@ packaging/build-deb.sh --no-build
 Установка:
 
 ```bash
-sudo apt install ./dist/ilahandgarden_0.1.1-1_amd64.deb
+sudo apt install ./dist/ilahandgarden_1.1.1-1_amd64.deb
 ```
 
 Удаление:
@@ -66,7 +66,7 @@ newgrp docker
 На каждый релиз:
 
 1. Поднять `version` в `Cargo.toml`.
-2. Тег `v<версия>` (например, `v0.2.0`).
+2. Тег `v<версия>` (например, `v1.1.1`).
 3. Ассеты:
    - `ilahandgarden_<версия>-1_<арх>.deb` — сам пакет;
    - `SHA256SUMS` — контрольная сумма.

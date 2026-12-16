@@ -30,7 +30,7 @@ Open [Releases](../../releases), download
 `ilahandgarden_<version>-1_amd64.deb` and install. For example:
 
 ```bash
-sudo apt install ./ilahandgarden_0.1.1-1_amd64.deb
+sudo apt install ./ilahandgarden_1.1.1-1_amd64.deb
 ```
 
 Requirements: Ubuntu 22.04+ or Debian with glibc 2.35+, X11 or Wayland,
@@ -77,13 +77,16 @@ sudo apt remove ilahandgarden
 
 | Version | Package |
 | --- | --- |
+| 1.1.1 | [ilahandgarden_1.1.1-1_amd64.deb](https://github.com/ilahand/IlahandGarden/releases/download/v1.1.1/ilahandgarden_1.1.1-1_amd64.deb) |
 | 0.1.1 | [ilahandgarden_0.1.1-1_amd64.deb](https://github.com/ilahand/IlahandGarden/releases/download/v0.1.1/ilahandgarden_0.1.1-1_amd64.deb) |
 | 0.1.0 | [ilahandgarden_0.1.0-1_amd64.deb](https://github.com/ilahand/IlahandGarden/releases/download/v0.1.0/ilahandgarden_0.1.0-1_amd64.deb) |
 
 ## Features
 
-- Image sets: Classic Set and others;
+- Image sets: Classic Set, Island, Illyo City, Christmas Set 2027, Summer Camping, and more;
 - field size: 8×8, 16×16, or 32×32;
+- mode “Will go to Ilahandiya”;
+- background music: SongOfWaves (Ctrl+Shift+W turns it off);
 - selecting cells with the mouse, Shift, arrows, and Ctrl+numbers;
 - Undo/Redo up to 100 steps;
 - saving the entire field as a PNG (side length about 2048 px).

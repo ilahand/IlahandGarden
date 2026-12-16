@@ -94,7 +94,7 @@ Architecture: $ARCH
 Maintainer: $MAINTAINER
 Section: games
 Priority: optional
-Depends: libc6 (>= $MIN_GLIBC), libgcc-s1, libx11-6, libx11-xcb1, libxcb1, libxcursor1, libxi6, libxkbcommon0, libxkbcommon-x11-0, libxrender1, libgl1, libegl1, libwayland-client0, libwayland-egl1, libdbus-1-3
+Depends: libc6 (>= $MIN_GLIBC), libgcc-s1, libx11-6, libx11-xcb1, libxcb1, libxcursor1, libxi6, libxkbcommon0, libxkbcommon-x11-0, libxrender1, libgl1, libegl1, libwayland-client0, libwayland-egl1, libdbus-1-3, libasound2
 Recommends: xdg-desktop-portal
 Description: IlahandGarden — игра-редактор поля из картинок
  Игра-редактор поля из картинок с сохранением результата в PNG.

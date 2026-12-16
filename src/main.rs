@@ -4,6 +4,8 @@ use std::collections::HashMap;
 use std::path::{Path, PathBuf};
 use std::sync::mpsc::{Receiver, TryRecvError};
 
+mod music;
+
 const RED: egui::Color32 = egui::Color32::from_rgb(190, 50, 50);
 const GREEN: egui::Color32 = egui::Color32::from_rgb(40, 140, 70);
 
@@ -563,6 +565,9 @@ struct App {
     /// Выбранный размер поля и состояние его меню.
     field_size: usize,
     field_size_menu_open: bool,
+    /// Выбранная мелодия и её меню.
+    music: music::MusicPlayer,
+    music_menu_open: bool,
     /// Увеличение поля колёсиком и смещение при перетаскивании.
     board_zoom: f32,
     board_pan: egui::Vec2,
@@ -603,6 +608,8 @@ impl App {
             picture_set_menu_open: false,
             field_size: DEFAULT_GARDEN_SIZE,
             field_size_menu_open: false,
+            music: music::MusicPlayer::new(music::DEFAULT_MELODY),
+            music_menu_open: false,
             board_zoom: MIN_BOARD_ZOOM,
             board_pan: egui::Vec2::ZERO,
             classic_group: None,
@@ -651,6 +658,7 @@ impl App {
         self.ilahandiya_position = 0.0;
         self.picture_set_menu_open = false;
         self.field_size_menu_open = false;
+        self.music_menu_open = false;
         self.ensure_ilahandiya_texture(ctx);
     }
 
@@ -1005,6 +1013,7 @@ impl App {
                 if ui.button(PICTURE_SETS[self.picture_set].0).clicked() {
                     self.picture_set_menu_open = !self.picture_set_menu_open;
                     self.field_size_menu_open = false;
+                    self.music_menu_open = false;
                 }
             });
         });
@@ -1072,6 +1081,36 @@ impl App {
             });
     }
 
+    /// Меню музыки: список мелодий, выбранная помечена как активная.
+    fn show_music_menu(&mut self, ctx: &egui::Context) {
+        if !self.music_menu_open {
+            return;
+        }
+        egui::SidePanel::right("music_menu")
+            .resizable(false)
+            .default_width(190.0)
+            .show(ctx, |ui| {
+                ui.add_space(6.0);
+                ui.heading("Music");
+                ui.add_space(4.0);
+                ui.separator();
+                let width = ui.available_width();
+                for (index, label) in music::MELODY_NAMES.iter().enumerate() {
+                    if ui
+                        .add(
+                            egui::Button::new(*label)
+                                .selected(self.music.selected() == index)
+                                .min_size(egui::vec2(width, 0.0)),
+                        )
+                        .clicked()
+                    {
+                        self.music.select(index);
+                        self.music_menu_open = false;
+                    }
+                }
+            });
+    }
+
     fn show_garden(&mut self, ctx: &egui::Context) {
         egui::SidePanel::left("garden_menu")
             .resizable(false)
@@ -1096,6 +1135,13 @@ impl App {
                     if ui.add(egui::Button::new("Field size")).clicked() {
                         self.field_size_menu_open = !self.field_size_menu_open;
                         self.picture_set_menu_open = false;
+                        self.music_menu_open = false;
+                    }
+                    ui.add_space(4.0);
+                    if ui.add(egui::Button::new("Music")).clicked() {
+                        self.music_menu_open = !self.music_menu_open;
+                        self.picture_set_menu_open = false;
+                        self.field_size_menu_open = false;
                     }
                     ui.add_space(4.0);
                     if ui.button("Will go to Ilahandiya").clicked() {
@@ -1113,7 +1159,10 @@ impl App {
         // Правое меню выбора картинки для выбранной клетки.
         let mut pick: Option<GardenTile> = None;
         let mut close = false;
-        if self.mode == AppMode::Garden && !self.garden_selection.is_empty() {
+        if self.mode == AppMode::Garden
+            && !self.garden_selection.is_empty()
+            && !self.any_side_menu_open()
+        {
             egui::SidePanel::right("garden_choice_menu")
                 .resizable(false)
                 .default_width(190.0)
@@ -1376,6 +1425,13 @@ impl App {
     /// Ctrl+Shift+цифра — квадрат со стороной «цифра + 10».
     /// Alt+буква и Alt+буква+цифра выбирают картинки Classic Set.
     fn handle_shortcuts(&mut self, ctx: &egui::Context) {
+        // Ctrl+Shift+W выключает музыку, не открывая меню Music.
+        let without_music = ctx.input_mut(|input| {
+            input.consume_key(egui::Modifiers::CTRL | egui::Modifiers::SHIFT, egui::Key::W)
+        });
+        if without_music {
+            self.music.select(0);
+        }
         if self.mode == AppMode::WillGoToIlahandiya {
             // В этом режиме стрелки листают 64 куска a1.png, а не выделение.
             for (key, delta) in [
@@ -1614,6 +1670,19 @@ impl App {
         } else {
             GardenSelection::one(index)
         };
+        self.close_side_menus();
+    }
+
+    /// Закрывает верхние боковые меню (набор, размер поля, музыка),
+    /// чтобы справа одновременно показывалось только меню выбора картинки.
+    fn close_side_menus(&mut self) {
+        self.picture_set_menu_open = false;
+        self.field_size_menu_open = false;
+        self.music_menu_open = false;
+    }
+
+    fn any_side_menu_open(&self) -> bool {
+        self.picture_set_menu_open || self.field_size_menu_open || self.music_menu_open
     }
 
     /// Текущее состояние поля — снимок для Undo/Redo.
@@ -1703,11 +1772,13 @@ fn is_digit_key(key: egui::Key) -> bool {
 impl eframe::App for App {
     fn update(&mut self, ctx: &egui::Context, _frame: &mut eframe::Frame) {
         self.poll_garden_save(ctx);
+        self.music.sync();
         self.handle_shortcuts(ctx);
         if self.mode == AppMode::Garden {
             self.show_top_bar(ctx);
             self.show_picture_set_menu(ctx);
             self.show_field_size_menu(ctx);
+            self.show_music_menu(ctx);
         }
         self.show_garden(ctx);
     }
@@ -2343,6 +2414,112 @@ mod ui_smoke_tests {
         assert!(texts.iter().any(|text| text == "8×8(Classic)"));
         assert!(texts.iter().any(|text| text == "16×16(Big Territory)"));
         assert!(texts.iter().any(|text| text == "32×32(Map)"));
+    }
+
+    #[test]
+    fn music_is_enabled_by_default() {
+        let ctx = egui::Context::default();
+        let app = App::new(&ctx);
+        assert_eq!(app.music.selected(), music::DEFAULT_MELODY);
+        assert_eq!(
+            music::MELODY_NAMES[app.music.selected()],
+            "SongOfWaves"
+        );
+    }
+
+    #[test]
+    fn music_menu_lists_all_melodies() {
+        let ctx = egui::Context::default();
+        ctx.set_pixels_per_point(1.0);
+        let mut app = App::new(&ctx);
+        app.music_menu_open = true;
+        let input = egui::RawInput {
+            screen_rect: Some(egui::Rect::from_min_size(
+                egui::Pos2::ZERO,
+                egui::vec2(760.0, 560.0),
+            )),
+            ..Default::default()
+        };
+        let output = ctx.run(input, |ctx| app.show_music_menu(ctx));
+        let texts: Vec<String> = output
+            .shapes
+            .iter()
+            .filter_map(|clipped| match &clipped.shape {
+                egui::Shape::Text(text) => Some(text.galley.text().to_owned()),
+                _ => None,
+            })
+            .collect();
+        assert!(texts.iter().any(|text| text == "Music"));
+        assert!(texts.iter().any(|text| text == "Without Music"));
+        assert!(texts.iter().any(|text| text == "SongOfWaves"));
+    }
+
+    #[test]
+    fn selecting_without_music_switches_off_and_back() {
+        let mut player = music::MusicPlayer::new(music::DEFAULT_MELODY);
+        player.select(0);
+        assert_eq!(player.selected(), 0);
+        player.select(1);
+        assert_eq!(player.selected(), 1);
+    }
+
+    #[test]
+    fn ctrl_shift_w_switches_to_without_music_without_opening_menu() {
+        let ctx = egui::Context::default();
+        let mut app = App::new(&ctx);
+        assert_eq!(app.music.selected(), music::DEFAULT_MELODY);
+        assert!(!app.music_menu_open);
+        press_keys(
+            &mut app,
+            &ctx,
+            egui::Modifiers::CTRL | egui::Modifiers::SHIFT,
+            &[egui::Key::W],
+        );
+        assert_eq!(app.music.selected(), 0);
+        assert_eq!(music::MELODY_NAMES[app.music.selected()], "Without Music");
+        assert!(!app.music_menu_open);
+    }
+
+    #[test]
+    fn selecting_a_cell_closes_the_music_menu() {
+        let ctx = egui::Context::default();
+        let mut app = App::new(&ctx);
+        app.music_menu_open = true;
+        app.select_cell(0, false);
+        assert!(!app.music_menu_open);
+        assert!(!app.any_side_menu_open());
+        assert!(!app.garden_selection.is_empty());
+    }
+
+    #[test]
+    fn only_one_right_menu_is_considered_open() {
+        let ctx = egui::Context::default();
+        let mut app = App::new(&ctx);
+        assert!(!app.any_side_menu_open());
+        app.music_menu_open = true;
+        assert!(app.any_side_menu_open());
+        app.close_side_menus();
+        assert!(!app.any_side_menu_open());
+    }
+
+    #[test]
+    fn left_panel_has_music_button() {
+        let ctx = egui::Context::default();
+        ctx.set_pixels_per_point(1.0);
+        let mut app = App::new(&ctx);
+        let input = egui::RawInput {
+            screen_rect: Some(egui::Rect::from_min_size(
+                egui::Pos2::ZERO,
+                egui::vec2(760.0, 560.0),
+            )),
+            ..Default::default()
+        };
+        let output = ctx.run(input, |ctx| app.show_garden(ctx));
+        let has_music = output.shapes.iter().any(|clipped| match &clipped.shape {
+            egui::Shape::Text(text) => text.galley.text() == "Music",
+            _ => false,
+        });
+        assert!(has_music, "left panel must show the Music button");
     }
 
     #[test]
