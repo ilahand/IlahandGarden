@@ -24,6 +24,17 @@ const BOARD_SCROLLBAR_GAP: f32 = 4.0;
 /// Сколько шагов Undo/Redo хранить.
 const HISTORY_LIMIT: usize = 100;
 
+/// Режим «Will go to Ilahandiya»: картинка a1.png делится на 64 узких
+/// вертикальных куска, а в окне одновременно видно 16 соседних.
+const ILAHANDIYA_SLICES: usize = 64;
+const ILAHANDIYA_VISIBLE_SLICES: usize = 16;
+
+#[derive(Clone, Copy, PartialEq, Eq, Debug)]
+enum AppMode {
+    Garden,
+    WillGoToIlahandiya,
+}
+
 #[derive(Clone, Copy, PartialEq, Eq, Hash, Debug)]
 enum GardenTile {
     // Classic Set
@@ -53,6 +64,19 @@ enum GardenTile {
     BoatWithFormerMantis,
     BoatWithFunnyEggOnTheSea,
     BoatWithFormerMantisOnTheSea,
+    TreeWithFunnyEgg,
+    TreeWithFormerMantis,
+    SequoiaWithFunnyEgg,
+    SequoiaWithFormerMantis,
+    GrassWithOakAndFunnyEgg,
+    GrassWithOakAndFormerMantis,
+    FunnyEggWithCandle,
+    FormerMantisWithCandle,
+    FunnyEggWithSpruce,
+    FormerMantisWithSpruce,
+    GrassWithFunnyEggs,
+    SandWithFunnyEggs,
+    SeaWithFunnyEggs,
     // Summer Camping Set
     Campfire,
     Tent,
@@ -75,6 +99,8 @@ enum GardenTile {
     GlaciersWithFunnyEgg,
     SnowWithCampfire,
     SnowWithOutdoorTable,
+    FunnyEggChristmas,
+    FormerMantisChristmas,
     // Illyo City Set
     BlockOfFlats,
     Sauna,
@@ -142,6 +168,19 @@ impl GardenTile {
         GardenTile::BoatWithFormerMantis,
         GardenTile::BoatWithFunnyEggOnTheSea,
         GardenTile::BoatWithFormerMantisOnTheSea,
+        GardenTile::TreeWithFunnyEgg,
+        GardenTile::TreeWithFormerMantis,
+        GardenTile::SequoiaWithFunnyEgg,
+        GardenTile::SequoiaWithFormerMantis,
+        GardenTile::GrassWithOakAndFunnyEgg,
+        GardenTile::GrassWithOakAndFormerMantis,
+        GardenTile::FunnyEggWithCandle,
+        GardenTile::FormerMantisWithCandle,
+        GardenTile::FunnyEggWithSpruce,
+        GardenTile::FormerMantisWithSpruce,
+        GardenTile::GrassWithFunnyEggs,
+        GardenTile::SandWithFunnyEggs,
+        GardenTile::SeaWithFunnyEggs,
         GardenTile::Campfire,
         GardenTile::Tent,
         GardenTile::Snow,
@@ -162,6 +201,8 @@ impl GardenTile {
         GardenTile::GlaciersWithFunnyEgg,
         GardenTile::SnowWithCampfire,
         GardenTile::SnowWithOutdoorTable,
+        GardenTile::FunnyEggChristmas,
+        GardenTile::FormerMantisChristmas,
         GardenTile::BlockOfFlats,
         GardenTile::Sauna,
         GardenTile::SaunaWithFormerMantis,
@@ -206,6 +247,19 @@ impl GardenTile {
             GardenTile::BoatWithFormerMantis => "Boat with FormerMantis",
             GardenTile::BoatWithFunnyEggOnTheSea => "Boat with FunnyEgg in the sea",
             GardenTile::BoatWithFormerMantisOnTheSea => "Boat with FormerMantis in the sea",
+            GardenTile::TreeWithFunnyEgg => "Tree with FunnyEgg",
+            GardenTile::TreeWithFormerMantis => "Tree with FormerMantis",
+            GardenTile::SequoiaWithFunnyEgg => "Sequoia with FunnyEgg",
+            GardenTile::SequoiaWithFormerMantis => "Sequoia with FormerMantis",
+            GardenTile::GrassWithOakAndFunnyEgg => "Grass with oak and FunnyEgg",
+            GardenTile::GrassWithOakAndFormerMantis => "Grass with oak and FormerMantis",
+            GardenTile::FunnyEggWithCandle => "FunnyEgg with candle",
+            GardenTile::FormerMantisWithCandle => "FormerMantis with candle",
+            GardenTile::FunnyEggWithSpruce => "FunnyEgg with spruce",
+            GardenTile::FormerMantisWithSpruce => "FormerMantis with spruce",
+            GardenTile::GrassWithFunnyEggs => "Grass with FunnyEggs",
+            GardenTile::SandWithFunnyEggs => "Sand with FunnyEggs",
+            GardenTile::SeaWithFunnyEggs => "Sea with FunnyEggs",
             GardenTile::Campfire => "Campfire",
             GardenTile::Tent => "Tent",
             GardenTile::Snow => "Snow",
@@ -226,6 +280,8 @@ impl GardenTile {
             GardenTile::GlaciersWithFunnyEgg => "Candy canes with FunnyEgg",
             GardenTile::SnowWithCampfire => "Campfire",
             GardenTile::SnowWithOutdoorTable => "Outdoor table",
+            GardenTile::FunnyEggChristmas => "Christmas tree with a gift and FunnyEgg",
+            GardenTile::FormerMantisChristmas => "Christmas tree with a gift and FormerMantis",
             GardenTile::BlockOfFlats => "Block of flats",
             GardenTile::Sauna => "Sauna",
             GardenTile::SaunaWithFormerMantis => "Sauna with FormerMantis",
@@ -279,6 +335,19 @@ impl GardenTile {
             GardenTile::BoatWithFormerMantis => shortcut(Key::G, &[Key::Num1, Key::Num2]),
             GardenTile::BoatWithFunnyEggOnTheSea => shortcut(Key::W, &[Key::Num1, Key::Num0]),
             GardenTile::BoatWithFormerMantisOnTheSea => shortcut(Key::W, &[Key::Num1, Key::Num2]),
+            GardenTile::TreeWithFunnyEgg => shortcut(Key::G, &[Key::Num1, Key::Num1]),
+            GardenTile::TreeWithFormerMantis => shortcut(Key::G, &[Key::Num1, Key::Num3]),
+            GardenTile::SequoiaWithFunnyEgg => shortcut(Key::G, &[Key::Num1, Key::Num4]),
+            GardenTile::SequoiaWithFormerMantis => shortcut(Key::G, &[Key::Num1, Key::Num5]),
+            GardenTile::GrassWithOakAndFunnyEgg => shortcut(Key::G, &[Key::Num1, Key::Num6]),
+            GardenTile::GrassWithOakAndFormerMantis => shortcut(Key::G, &[Key::Num1, Key::Num7]),
+            GardenTile::FunnyEggWithCandle => shortcut(Key::G, &[Key::Num1, Key::Num8]),
+            GardenTile::FormerMantisWithCandle => shortcut(Key::G, &[Key::Num1, Key::Num9]),
+            GardenTile::FunnyEggWithSpruce => shortcut(Key::G, &[Key::Num2, Key::Num0]),
+            GardenTile::FormerMantisWithSpruce => shortcut(Key::G, &[Key::Num2, Key::Num1]),
+            GardenTile::GrassWithFunnyEggs => shortcut(Key::G, &[Key::Num2, Key::Num2]),
+            GardenTile::SandWithFunnyEggs => shortcut(Key::S, &[Key::Num8]),
+            GardenTile::SeaWithFunnyEggs => shortcut(Key::W, &[Key::Num8]),
             _ => return None,
         })
     }
@@ -329,6 +398,19 @@ const CLASSIC_SET_TILES: &[GardenTile] = &[
     GardenTile::BoatWithFormerMantis,
     GardenTile::BoatWithFunnyEggOnTheSea,
     GardenTile::BoatWithFormerMantisOnTheSea,
+    GardenTile::TreeWithFunnyEgg,
+    GardenTile::TreeWithFormerMantis,
+    GardenTile::SequoiaWithFunnyEgg,
+    GardenTile::SequoiaWithFormerMantis,
+    GardenTile::GrassWithOakAndFunnyEgg,
+    GardenTile::GrassWithOakAndFormerMantis,
+    GardenTile::FunnyEggWithCandle,
+    GardenTile::FormerMantisWithCandle,
+    GardenTile::FunnyEggWithSpruce,
+    GardenTile::FormerMantisWithSpruce,
+    GardenTile::GrassWithFunnyEggs,
+    GardenTile::SandWithFunnyEggs,
+    GardenTile::SeaWithFunnyEggs,
 ];
 
 /// Картинки рождественского набора — только для показа в меню.
@@ -351,6 +433,8 @@ const CHRISTMAS_SET_TILES: &[GardenTile] = &[
     GardenTile::SnowWithGarden,
     GardenTile::SnowWithFunnyEgg,
     GardenTile::SnowWithFormerMantis,
+    GardenTile::FunnyEggChristmas,
+    GardenTile::FormerMantisChristmas,
 ];
 
 /// Картинки летнего набора — только для показа в меню.
@@ -462,6 +546,17 @@ struct GardenState {
 }
 
 struct App {
+    /// Текущий режим: обычное поле или просмотр «Will go to Ilahandiya».
+    mode: AppMode,
+    /// Полная обрезанная картинка a1.png для режима «Will go to Ilahandiya».
+    /// Загружается только при открытии режима, чтобы не тормозить запуск.
+    ilahandiya_texture: Option<egui::TextureHandle>,
+    /// Целевая позиция прокрутки режима в кусках (не ограничена,
+    /// чтобы поворот через стык 64→1 шёл в нужную сторону).
+    ilahandiya_target_slice: i64,
+    /// Текущая плавная позиция: догоняет целевую, чтобы поворот
+    /// выглядел как движение, а не как мгновенная смена картинки.
+    ilahandiya_position: f32,
     /// Индекс набора в `PICTURE_SETS`: влияет только на меню, не на поле.
     picture_set: usize,
     picture_set_menu_open: bool,
@@ -476,7 +571,8 @@ struct App {
     classic_group: Option<egui::Key>,
     /// Уже набранные цифры после группы (например, «1» перед «0»).
     classic_digits: Vec<egui::Key>,
-    /// Готовые текстуры для каждой картинки.
+    /// Готовые текстуры картинок. Создаются по мере надобности:
+    /// при запуске грузится только то, что реально видно на экране.
     tile_textures: HashMap<GardenTile, egui::TextureHandle>,
     garden_tiles: Vec<GardenTile>,
     garden_selection: GardenSelection,
@@ -497,13 +593,12 @@ enum GardenSaveOutcome {
 }
 
 impl App {
-    fn new(ctx: &egui::Context) -> Self {
-        let mut tile_textures = HashMap::new();
-        for tile in GardenTile::ALL {
-            let (name, bytes) = tile_image(*tile);
-            tile_textures.insert(*tile, load_cropped_texture(ctx, name, bytes));
-        }
+    fn new(_ctx: &egui::Context) -> Self {
         Self {
+            mode: AppMode::Garden,
+            ilahandiya_texture: None,
+            ilahandiya_target_slice: 0,
+            ilahandiya_position: 0.0,
             picture_set: 0,
             picture_set_menu_open: false,
             field_size: DEFAULT_GARDEN_SIZE,
@@ -512,7 +607,7 @@ impl App {
             board_pan: egui::Vec2::ZERO,
             classic_group: None,
             classic_digits: Vec::new(),
-            tile_textures,
+            tile_textures: HashMap::new(),
             garden_tiles: vec![GardenTile::Grass; DEFAULT_GARDEN_CELLS],
             garden_selection: GardenSelection::default(),
             undo_stack: Vec::new(),
@@ -523,13 +618,160 @@ impl App {
         }
     }
 
-    /// Готовая текстура картинки.
-    fn tile_texture(&self, tile: GardenTile) -> Option<&egui::TextureHandle> {
-        self.tile_textures.get(&tile)
+    /// Загружает текстуру картинки при первом показе и возвращает её id.
+    fn tile_texture_id(&mut self, ctx: &egui::Context, tile: GardenTile) -> egui::TextureId {
+        if !self.tile_textures.contains_key(&tile) {
+            let (name, bytes) = tile_image(tile);
+            let texture = load_cropped_texture(ctx, name, bytes);
+            self.tile_textures.insert(tile, texture);
+        }
+        self.tile_textures[&tile].id()
+    }
+
+    /// Для a1.png берём только полностью непрозрачную область:
+    /// полупрозрачный край давал бы видимую линию на стыке 64 и 1.
+    fn ensure_ilahandiya_texture(&mut self, ctx: &egui::Context) {
+        if self.ilahandiya_texture.is_none() {
+            self.ilahandiya_texture = Some(load_opaque_cropped_texture(
+                ctx,
+                "will_go_to_ilahandiya_a1",
+                include_bytes!("../assets/new_mode/a1.png"),
+            ));
+        }
     }
 
     fn cell_count(&self) -> usize {
         self.field_size * self.field_size
+    }
+
+    fn open_will_go_to_ilahandiya(&mut self, ctx: &egui::Context) {
+        self.mode = AppMode::WillGoToIlahandiya;
+        // При открытии режима всегда показываются куски 1–16.
+        self.ilahandiya_target_slice = 0;
+        self.ilahandiya_position = 0.0;
+        self.picture_set_menu_open = false;
+        self.field_size_menu_open = false;
+        self.ensure_ilahandiya_texture(ctx);
+    }
+
+    /// Сдвинуть окно режима на один кусок влево (-1) или вправо (+1).
+    /// Куски идут по кругу: после 49–64 идёт 50–64,1.
+    fn scroll_will_go(&mut self, delta: isize) {
+        self.ilahandiya_target_slice += delta as i64;
+    }
+
+    /// Плавно догоняет текущую позицию до целевой. Вызывается каждый кадр,
+    /// пока идёт «поворот».
+    fn advance_ilahandiya_turn(&mut self, ctx: &egui::Context) {
+        let target = self.ilahandiya_target_slice as f32;
+        let diff = target - self.ilahandiya_position;
+        if diff.abs() <= 0.001 {
+            self.ilahandiya_position = target;
+            return;
+        }
+        let dt = ctx.input(|input| input.stable_dt).clamp(0.001, 0.05);
+        let factor = 1.0 - (-12.0_f32 * dt).exp();
+        self.ilahandiya_position += diff * factor;
+        if (target - self.ilahandiya_position).abs() < 0.002 {
+            self.ilahandiya_position = target;
+        }
+        ctx.request_repaint();
+    }
+
+    /// Подпись видимых кусков для тестов: «1-16», «49-64», «50-64,1» и т.д.
+    #[cfg(test)]
+    fn ilahandiya_visible_label(&self) -> String {
+        let first_slice = self.ilahandiya_target_slice.rem_euclid(ILAHANDIYA_SLICES as i64) as usize;
+        let first = first_slice + 1;
+        let end = first_slice + ILAHANDIYA_VISIBLE_SLICES;
+        if end <= ILAHANDIYA_SLICES {
+            format!("Pieces {}-{} of {}", first, end, ILAHANDIYA_SLICES)
+        } else {
+            let last = end - ILAHANDIYA_SLICES;
+            if first == ILAHANDIYA_SLICES {
+                format!("Pieces {},1-{} of {}", first, last, ILAHANDIYA_SLICES)
+            } else if last == 1 {
+                format!("Pieces {}-{},1 of {}", first, ILAHANDIYA_SLICES, ILAHANDIYA_SLICES)
+            } else {
+                format!(
+                    "Pieces {}-{},{}-{} of {}",
+                    first, ILAHANDIYA_SLICES, 1, last, ILAHANDIYA_SLICES
+                )
+            }
+        }
+    }
+
+    /// Экран режима «Will go to Ilahandiya»: 16 из 64 узких кусков a1.png
+    /// без растяжения занимают почти всю высоту окна и стоят по центру,
+    /// как поле в IlahandGarden. Куски листаются стрелками клавиатуры
+    /// по кругу.
+    fn show_will_go_to_ilahandiya(&mut self, ui: &mut egui::Ui) {
+        self.ensure_ilahandiya_texture(ui.ctx());
+        self.advance_ilahandiya_turn(ui.ctx());
+        let (texture_id, texture_size) = {
+            let texture = self
+                .ilahandiya_texture
+                .as_ref()
+                .expect("a1 texture must be loaded");
+            (texture.id(), texture.size_vec2())
+        };
+        let image_height = texture_size.y.max(1.0);
+        let image_width = texture_size.x.max(1.0);
+        // Пропорции 16 кусков из 64: они заполняют окно целиком.
+        let group_aspect = image_width / image_height * ILAHANDIYA_VISIBLE_SLICES as f32
+            / ILAHANDIYA_SLICES as f32;
+
+        ui.add_space(6.0);
+        ui.heading("Will go to Ilahandiya");
+        ui.add_space(10.0);
+
+        // Окно с пропорциями 16 кусков вписывается в свободное место
+        // центральной панели и центрируется.
+        let max_width = (ui.available_width() - 12.0).max(100.0);
+        let max_height = (ui.available_height() - 16.0).max(80.0);
+        let viewport_width = max_width.min(max_height * group_aspect);
+        let viewport_height = viewport_width / group_aspect;
+        ui.horizontal(|ui| {
+            let left_pad = ((ui.available_width() - viewport_width) / 2.0).max(0.0);
+            ui.add_space(left_pad);
+
+            let (viewport, _) = ui.allocate_exact_size(
+                egui::vec2(viewport_width, viewport_height),
+                egui::Sense::hover(),
+            );
+            let painter = ui.painter().with_clip_rect(viewport);
+            // Каждый кусок — 1/16 ширины окна, без растяжения;
+            // номера кусков идут по кругу (после 64 снова 1).
+            // Дробная позиция сдвигает все куски вбок: при нажатии стрелки
+            // панорама плавно «поворачивается», а не перескакивает.
+            let slice_width = viewport_width / ILAHANDIYA_VISIBLE_SLICES as f32;
+            let position = self.ilahandiya_position;
+            let base = position.floor();
+            let frac = position - base;
+            let base_index = base as i64;
+            for offset in 0..=ILAHANDIYA_VISIBLE_SLICES {
+                let x = viewport.left() + (offset as f32 - frac) * slice_width;
+                if x >= viewport.right() - 0.001 {
+                    continue;
+                }
+                let slice = (base_index + offset as i64)
+                    .rem_euclid(ILAHANDIYA_SLICES as i64) as usize;
+                let min = egui::pos2(x, viewport.top());
+                let slice_rect =
+                    egui::Rect::from_min_size(min, egui::vec2(slice_width, viewport_height));
+                let uv = egui::Rect::from_min_max(
+                    egui::pos2(slice as f32 / ILAHANDIYA_SLICES as f32, 0.0),
+                    egui::pos2((slice + 1) as f32 / ILAHANDIYA_SLICES as f32, 1.0),
+                );
+                painter.image(texture_id, slice_rect, uv, egui::Color32::WHITE);
+            }
+            painter.rect_stroke(
+                viewport,
+                egui::CornerRadius::ZERO,
+                egui::Stroke::new(1.5_f32, egui::Color32::from_rgb(30, 80, 35)),
+                egui::StrokeKind::Outside,
+            );
+        });
     }
 
     /// Сменить размер поля. Совпадающие клетки сохраняются, новые
@@ -839,16 +1081,26 @@ impl App {
                 ui.add_space(6.0);
                 ui.add(egui::Label::new(egui::RichText::new("IlahandGarden").heading()).wrap());
                 ui.add_space(10.0);
-                if ui
-                    .add_enabled(self.garden_rx.is_none(), egui::Button::new("Save as PNG"))
-                    .clicked()
-                {
-                    self.start_garden_save(ctx);
-                }
-                ui.add_space(4.0);
-                if ui.add(egui::Button::new("Field size")).clicked() {
-                    self.field_size_menu_open = !self.field_size_menu_open;
-                    self.picture_set_menu_open = false;
+                if self.mode == AppMode::WillGoToIlahandiya {
+                    if ui.button("Back to IlahandGarden").clicked() {
+                        self.mode = AppMode::Garden;
+                    }
+                } else {
+                    if ui
+                        .add_enabled(self.garden_rx.is_none(), egui::Button::new("Save as PNG"))
+                        .clicked()
+                    {
+                        self.start_garden_save(ctx);
+                    }
+                    ui.add_space(4.0);
+                    if ui.add(egui::Button::new("Field size")).clicked() {
+                        self.field_size_menu_open = !self.field_size_menu_open;
+                        self.picture_set_menu_open = false;
+                    }
+                    ui.add_space(4.0);
+                    if ui.button("Will go to Ilahandiya").clicked() {
+                        self.open_will_go_to_ilahandiya(ui.ctx());
+                    }
                 }
                 if let Some(msg) = &self.garden_saved {
                     ui.add(egui::Label::new(egui::RichText::new(msg).color(GREEN)).wrap());
@@ -861,7 +1113,7 @@ impl App {
         // Правое меню выбора картинки для выбранной клетки.
         let mut pick: Option<GardenTile> = None;
         let mut close = false;
-        if !self.garden_selection.is_empty() {
+        if self.mode == AppMode::Garden && !self.garden_selection.is_empty() {
             egui::SidePanel::right("garden_choice_menu")
                 .resizable(false)
                 .default_width(190.0)
@@ -878,15 +1130,17 @@ impl App {
                         .show(ui, |ui| {
                             // Набор — это только фильтр меню. Выбранная картинка
                             // сохраняется в клетке без набора.
-                            for tile in PICTURE_SETS[self.picture_set].1 {
-                                let Some(texture) = self.tile_textures.get(tile) else {
-                                    continue;
-                                };
-                                let image = egui::Image::new(texture)
-                                    .fit_to_exact_size(egui::vec2(130.0, 130.0))
-                                    .sense(egui::Sense::click());
+                            let tiles = PICTURE_SETS[self.picture_set].1;
+                            for &tile in tiles {
+                                let texture_id = self.tile_texture_id(ui.ctx(), tile);
+                                let image = egui::Image::new((
+                                    texture_id,
+                                    egui::vec2(130.0, 130.0),
+                                ))
+                                .fit_to_exact_size(egui::vec2(130.0, 130.0))
+                                .sense(egui::Sense::click());
                                 if ui.add(image).clicked() {
-                                    pick = Some(*tile);
+                                    pick = Some(tile);
                                 }
                                 ui.label(tile.label());
                                 if let Some(shortcut) = tile.classic_shortcut() {
@@ -915,6 +1169,10 @@ impl App {
         }
 
         egui::CentralPanel::default().show(ctx, |ui| {
+            if self.mode == AppMode::WillGoToIlahandiya {
+                self.show_will_go_to_ilahandiya(ui);
+                return;
+            }
             ui.vertical_centered(|ui| {
                 ui.add_space(6.0);
                 ui.heading("IlahandGarden");
@@ -1000,10 +1258,8 @@ impl App {
                         let max = min + egui::vec2(cell, cell);
                         let cell_rect = egui::Rect::from_min_max(min, max);
                         let tile = self.garden_tiles[index];
-                        let texture = self.tile_texture(tile);
-                        if let Some(texture) = texture {
-                            painter.image(texture.id(), cell_rect, uv, egui::Color32::WHITE);
-                        }
+                        let texture_id = self.tile_texture_id(ui.ctx(), tile);
+                        painter.image(texture_id, cell_rect, uv, egui::Color32::WHITE);
                     }
                 }
 
@@ -1120,6 +1376,21 @@ impl App {
     /// Ctrl+Shift+цифра — квадрат со стороной «цифра + 10».
     /// Alt+буква и Alt+буква+цифра выбирают картинки Classic Set.
     fn handle_shortcuts(&mut self, ctx: &egui::Context) {
+        if self.mode == AppMode::WillGoToIlahandiya {
+            // В этом режиме стрелки листают 64 куска a1.png, а не выделение.
+            for (key, delta) in [
+                (egui::Key::ArrowLeft, -1),
+                (egui::Key::ArrowRight, 1),
+            ] {
+                if ctx.input_mut(|input| input.consume_key(egui::Modifiers::NONE, key)) {
+                    self.scroll_will_go(delta);
+                }
+            }
+            for key in [egui::Key::ArrowUp, egui::Key::ArrowDown] {
+                ctx.input_mut(|input| input.consume_key(egui::Modifiers::NONE, key));
+            }
+            return;
+        }
         let arrows = [
             (egui::Key::ArrowLeft, -1, 0),
             (egui::Key::ArrowRight, 1, 0),
@@ -1433,15 +1704,34 @@ impl eframe::App for App {
     fn update(&mut self, ctx: &egui::Context, _frame: &mut eframe::Frame) {
         self.poll_garden_save(ctx);
         self.handle_shortcuts(ctx);
-        self.show_top_bar(ctx);
-        self.show_picture_set_menu(ctx);
-        self.show_field_size_menu(ctx);
+        if self.mode == AppMode::Garden {
+            self.show_top_bar(ctx);
+            self.show_picture_set_menu(ctx);
+            self.show_field_size_menu(ctx);
+        }
         self.show_garden(ctx);
     }
 }
 
 fn load_cropped_texture(ctx: &egui::Context, name: &str, bytes: &[u8]) -> egui::TextureHandle {
-    let img = cropped_rgba(name, bytes);
+    load_texture(ctx, name, cropped_rgba(name, bytes))
+}
+
+/// Вариант для картинки, которая листается по кругу: обрезаем всё,
+/// что не полностью непрозрачно, чтобы на стыке краёв не было линии.
+fn load_opaque_cropped_texture(
+    ctx: &egui::Context,
+    name: &str,
+    bytes: &[u8],
+) -> egui::TextureHandle {
+    load_texture(ctx, name, cropped_opaque_rgba(name, bytes))
+}
+
+fn load_texture(
+    ctx: &egui::Context,
+    name: &str,
+    img: image::RgbaImage,
+) -> egui::TextureHandle {
     let size = [img.width() as usize, img.height() as usize];
     let color = egui::ColorImage::from_rgba_unmultiplied(size, img.as_raw());
     let texture = ctx.load_texture(name, color, egui::TextureOptions::LINEAR);
@@ -1452,6 +1742,14 @@ fn load_cropped_texture(ctx: &egui::Context, name: &str, bytes: &[u8]) -> egui::
 /// В картинках есть прозрачные поля. Обрезаем их, чтобы изображение
 /// занимало отведённое место целиком.
 fn cropped_rgba(name: &str, bytes: &[u8]) -> image::RgbaImage {
+    crop_rgba_where(name, bytes, false)
+}
+
+fn cropped_opaque_rgba(name: &str, bytes: &[u8]) -> image::RgbaImage {
+    crop_rgba_where(name, bytes, true)
+}
+
+fn crop_rgba_where(name: &str, bytes: &[u8], opaque_only: bool) -> image::RgbaImage {
     let full = image::load_from_memory(bytes)
         .unwrap_or_else(|_| panic!("embedded picture {} must be readable", name))
         .to_rgba8();
@@ -1459,11 +1757,50 @@ fn cropped_rgba(name: &str, bytes: &[u8]) -> image::RgbaImage {
     let (w, h) = full.dimensions();
     let (mut min_x, mut min_y, mut max_x, mut max_y) = (w, h, 0, 0);
     for (x, y, pixel) in full.enumerate_pixels() {
-        if pixel[3] != 0 {
+        let keep = if opaque_only {
+            pixel[3] == 255
+        } else {
+            pixel[3] != 0
+        };
+        if keep {
             min_x = min_x.min(x);
             min_y = min_y.min(y);
             max_x = max_x.max(x);
             max_y = max_y.max(y);
+        }
+    }
+    if opaque_only && max_x >= min_x && max_y >= min_y {
+        // Срезаем с краёв полупрозрачную кайму, пока весь прямоугольник
+        // не станет полностью непрозрачным.
+        loop {
+            let mut changed = false;
+            while min_y <= max_y
+                && (min_x..=max_x).any(|x| full.get_pixel(x, min_y)[3] != 255)
+            {
+                min_y += 1;
+                changed = true;
+            }
+            while min_y <= max_y
+                && (min_x..=max_x).any(|x| full.get_pixel(x, max_y)[3] != 255)
+            {
+                max_y -= 1;
+                changed = true;
+            }
+            while min_x <= max_x
+                && (min_y..=max_y).any(|y| full.get_pixel(min_x, y)[3] != 255)
+            {
+                min_x += 1;
+                changed = true;
+            }
+            while min_x <= max_x
+                && (min_y..=max_y).any(|y| full.get_pixel(max_x, y)[3] != 255)
+            {
+                max_x -= 1;
+                changed = true;
+            }
+            if !changed || min_x > max_x || min_y > max_y {
+                break;
+            }
         }
     }
     if max_x >= min_x && max_y >= min_y {
@@ -1580,6 +1917,58 @@ fn tile_image(tile: GardenTile) -> (&'static str, &'static [u8]) {
             "boat_with_former_mantis_on_the_sea",
             include_bytes!("../assets/classic/boat_with_former_mantis_on_the_sea.png"),
         ),
+        GardenTile::TreeWithFunnyEgg => (
+            "tree_with_funny_egg",
+            include_bytes!("../assets/classic/tree_with_funny_egg.png"),
+        ),
+        GardenTile::TreeWithFormerMantis => (
+            "tree_with_former_mantis",
+            include_bytes!("../assets/classic/tree_with_former_mantis.png"),
+        ),
+        GardenTile::SequoiaWithFunnyEgg => (
+            "sequoia_with_funny_egg",
+            include_bytes!("../assets/classic/sequoia_with_funny_egg.png"),
+        ),
+        GardenTile::SequoiaWithFormerMantis => (
+            "sequoia_with_former_mantis",
+            include_bytes!("../assets/classic/sequoia_with_former_mantis.png"),
+        ),
+        GardenTile::GrassWithOakAndFunnyEgg => (
+            "grass_with_oak_and_funny_egg",
+            include_bytes!("../assets/classic/grass_with_oak_and_funny_egg.png"),
+        ),
+        GardenTile::GrassWithOakAndFormerMantis => (
+            "grass_with_oak_and_former_mantis",
+            include_bytes!("../assets/classic/grass_with_oak_and_former_mantis.png"),
+        ),
+        GardenTile::FunnyEggWithCandle => (
+            "funny_egg_with_candle",
+            include_bytes!("../assets/classic/funny_egg_with_candle.png"),
+        ),
+        GardenTile::FormerMantisWithCandle => (
+            "former_mantis_with_candle",
+            include_bytes!("../assets/classic/former_mantis_with_candle.png"),
+        ),
+        GardenTile::FunnyEggWithSpruce => (
+            "funny_egg_with_spruce",
+            include_bytes!("../assets/classic/funny_egg_with_spruce.png"),
+        ),
+        GardenTile::FormerMantisWithSpruce => (
+            "former_mantis_with_spruce",
+            include_bytes!("../assets/classic/former_mantis_with_spruce.png"),
+        ),
+        GardenTile::GrassWithFunnyEggs => (
+            "grass_with_funny_eggs",
+            include_bytes!("../assets/classic/grass_with_funny_eggs.png"),
+        ),
+        GardenTile::SandWithFunnyEggs => (
+            "sand_with_funny_eggs",
+            include_bytes!("../assets/classic/sand_with_funny_eggs.png"),
+        ),
+        GardenTile::SeaWithFunnyEggs => (
+            "sea_with_funny_eggs",
+            include_bytes!("../assets/classic/sea_with_funny_eggs.png"),
+        ),
         GardenTile::Campfire => (
             "campfire",
             include_bytes!("../assets/summer_camping/campfire.png"),
@@ -1618,6 +2007,14 @@ fn tile_image(tile: GardenTile) -> (&'static str, &'static [u8]) {
         GardenTile::SnowWithOutdoorTable => (
             "snow_with_outdoor_table",
             include_bytes!("../assets/christmas_2027/snow_with_outdoor_table.png"),
+        ),
+        GardenTile::FunnyEggChristmas => (
+            "funny_egg_christmas",
+            include_bytes!("../assets/christmas_2027/funny_egg_christmas.png"),
+        ),
+        GardenTile::FormerMantisChristmas => (
+            "former_mantis_christmas",
+            include_bytes!("../assets/christmas_2027/former_mantis_christmas.png"),
         ),
         GardenTile::ChristmasTree => (
             "snow_with_christmas_tree",
@@ -2004,6 +2401,11 @@ mod ui_smoke_tests {
             (GardenTile::SnowWithGarden, "snow_with_house_with_garden"),
             (GardenTile::SnowWithFunnyEgg, "snow_with_funny_egg"),
             (GardenTile::SnowWithFormerMantis, "snow_with_former_mantis"),
+            (GardenTile::FunnyEggChristmas, "funny_egg_christmas"),
+            (
+                GardenTile::FormerMantisChristmas,
+                "former_mantis_christmas",
+            ),
         ];
         for (tile, name) in expected {
             let (actual_name, bytes) = tile_image(tile);
@@ -2079,6 +2481,59 @@ mod ui_smoke_tests {
                 GardenTile::BoatWithFormerMantisOnTheSea,
                 "boat_with_former_mantis_on_the_sea",
                 "Boat with FormerMantis in the sea",
+            ),
+        ];
+        for (tile, name, label) in expected {
+            let (actual_name, bytes) = tile_image(tile);
+            assert_eq!(actual_name, name, "wrong classic picture for {:?}", tile);
+            assert_eq!(tile.label(), label);
+            let image = image::load_from_memory(bytes)
+                .unwrap_or_else(|_| panic!("classic picture for {:?} must be a valid PNG", tile));
+            assert!(
+                image.width() > 0 && image.height() > 0,
+                "classic picture for {:?} must not be empty",
+                tile
+            );
+        }
+    }
+
+    #[test]
+    fn classic_set_uses_the_new_candle_eggs_and_spruce_pictures() {
+        let expected = [
+            (
+                GardenTile::FunnyEggWithCandle,
+                "funny_egg_with_candle",
+                "FunnyEgg with candle",
+            ),
+            (
+                GardenTile::FormerMantisWithCandle,
+                "former_mantis_with_candle",
+                "FormerMantis with candle",
+            ),
+            (
+                GardenTile::FunnyEggWithSpruce,
+                "funny_egg_with_spruce",
+                "FunnyEgg with spruce",
+            ),
+            (
+                GardenTile::FormerMantisWithSpruce,
+                "former_mantis_with_spruce",
+                "FormerMantis with spruce",
+            ),
+            (
+                GardenTile::GrassWithFunnyEggs,
+                "grass_with_funny_eggs",
+                "Grass with FunnyEggs",
+            ),
+            (
+                GardenTile::SandWithFunnyEggs,
+                "sand_with_funny_eggs",
+                "Sand with FunnyEggs",
+            ),
+            (
+                GardenTile::SeaWithFunnyEggs,
+                "sea_with_funny_eggs",
+                "Sea with FunnyEggs",
             ),
         ];
         for (tile, name, label) in expected {
@@ -2418,8 +2873,8 @@ mod ui_smoke_tests {
         ctx.set_pixels_per_point(1.0);
         let mut app = App::new(&ctx);
         for (set_index, expected_choices, present, absent) in [
-            (0, 26, "Grass", None),
-            (1, 18, "Snow", Some("Grass")),
+            (0, 39, "Grass", None),
+            (1, 20, "Snow", Some("Grass")),
             (2, 2, "Campfire", Some("Grass")),
             (3, 11, "Block of flats", Some("Grass")),
             (4, 3, "Island", Some("Grass")),
@@ -2429,7 +2884,7 @@ mod ui_smoke_tests {
             let input = egui::RawInput {
                 screen_rect: Some(egui::Rect::from_min_size(
                     egui::Pos2::ZERO,
-                    egui::vec2(760.0, 6000.0),
+                    egui::vec2(760.0, 10000.0),
                 )),
                 ..Default::default()
             };
@@ -2961,8 +3416,8 @@ mod ui_smoke_tests {
                 ),
             }
         }
-        assert_eq!(seen.len(), 26, "Classic Set must have 26 pictures");
-        assert_eq!(CLASSIC_SET_TILES.len(), 26);
+        assert_eq!(seen.len(), 39, "Classic Set must have 39 pictures");
+        assert_eq!(CLASSIC_SET_TILES.len(), 39);
     }
 
     fn press_alt(app: &mut App, ctx: &egui::Context, keys: &[egui::Key]) {
@@ -3123,7 +3578,7 @@ mod ui_smoke_tests {
         let input = egui::RawInput {
             screen_rect: Some(egui::Rect::from_min_size(
                 egui::Pos2::ZERO,
-                egui::vec2(760.0, 6000.0),
+                egui::vec2(760.0, 10000.0),
             )),
             ..Default::default()
         };
@@ -3137,7 +3592,7 @@ mod ui_smoke_tests {
             })
             .count();
         assert_eq!(
-            choices, 26,
+            choices, 39,
             "the right menu must stay open after a picture is applied"
         );
     }
@@ -3319,5 +3774,185 @@ mod ui_smoke_tests {
         for (tile, label) in labels {
             assert_eq!(tile.label(), label);
         }
+    }
+
+    #[test]
+    fn will_go_to_ilahandiya_scrolls_sixteen_of_64_pieces() {
+        let ctx = egui::Context::default();
+        ctx.set_pixels_per_point(1.0);
+        let mut app = App::new(&ctx);
+        app.open_will_go_to_ilahandiya(&ctx);
+        let texture = app
+            .ilahandiya_texture
+            .as_ref()
+            .expect("a1 texture must load when the mode opens");
+        assert!(texture.size()[0] > 0 && texture.size()[1] > 0);
+        assert_eq!(app.mode, AppMode::WillGoToIlahandiya);
+        assert_eq!(app.ilahandiya_visible_label(), "Pieces 1-16 of 64");
+
+        app.scroll_will_go(1);
+        assert_eq!(app.ilahandiya_visible_label(), "Pieces 2-17 of 64");
+        app.scroll_will_go(-1);
+        assert_eq!(app.ilahandiya_visible_label(), "Pieces 1-16 of 64");
+        app.scroll_will_go(-1);
+        assert_eq!(app.ilahandiya_visible_label(), "Pieces 64,1-15 of 64");
+        app.scroll_will_go(1);
+        assert_eq!(app.ilahandiya_visible_label(), "Pieces 1-16 of 64");
+
+        for _ in 0..48 {
+            app.scroll_will_go(1);
+        }
+        assert_eq!(app.ilahandiya_visible_label(), "Pieces 49-64 of 64");
+        app.scroll_will_go(1);
+        assert_eq!(app.ilahandiya_visible_label(), "Pieces 50-64,1 of 64");
+        app.scroll_will_go(1);
+        assert_eq!(app.ilahandiya_visible_label(), "Pieces 51-64,1-2 of 64");
+        app.scroll_will_go(-1);
+        assert_eq!(app.ilahandiya_visible_label(), "Pieces 50-64,1 of 64");
+        app.scroll_will_go(-2);
+        assert_eq!(app.ilahandiya_visible_label(), "Pieces 48-63 of 64");
+
+        app.mode = AppMode::Garden;
+        app.open_will_go_to_ilahandiya(&ctx);
+        assert_eq!(app.ilahandiya_visible_label(), "Pieces 1-16 of 64");
+    }
+
+    #[test]
+    fn will_go_to_ilahandiya_arrow_keys_scroll_the_pieces() {
+        let ctx = egui::Context::default();
+        ctx.set_pixels_per_point(1.0);
+        let mut app = App::new(&ctx);
+        app.open_will_go_to_ilahandiya(&ctx);
+
+        press_keys(
+            &mut app,
+            &ctx,
+            egui::Modifiers::NONE,
+            &[egui::Key::ArrowRight],
+        );
+        assert_eq!(app.ilahandiya_visible_label(), "Pieces 2-17 of 64");
+        press_keys(
+            &mut app,
+            &ctx,
+            egui::Modifiers::NONE,
+            &[egui::Key::ArrowLeft],
+        );
+        assert_eq!(app.ilahandiya_visible_label(), "Pieces 1-16 of 64");
+        press_keys(
+            &mut app,
+            &ctx,
+            egui::Modifiers::NONE,
+            &[egui::Key::ArrowLeft],
+        );
+        assert_eq!(app.ilahandiya_visible_label(), "Pieces 64,1-15 of 64");
+        for _ in 0..50 {
+            press_keys(
+                &mut app,
+                &ctx,
+                egui::Modifiers::NONE,
+                &[egui::Key::ArrowRight],
+            );
+        }
+        assert_eq!(app.ilahandiya_visible_label(), "Pieces 50-64,1 of 64");
+    }
+
+    #[test]
+    fn will_go_to_ilahandiya_turns_smoothly() {
+        let ctx = egui::Context::default();
+        ctx.set_pixels_per_point(1.0);
+        let mut app = App::new(&ctx);
+        app.open_will_go_to_ilahandiya(&ctx);
+        app.scroll_will_go(1);
+
+        let frame = || egui::RawInput {
+            screen_rect: Some(egui::Rect::from_min_size(
+                egui::Pos2::ZERO,
+                egui::vec2(760.0, 560.0),
+            )),
+            ..Default::default()
+        };
+        let _ = ctx.run(frame(), |ctx| app.advance_ilahandiya_turn(ctx));
+        assert!(
+            app.ilahandiya_position > 0.0 && app.ilahandiya_position < 1.0,
+            "turn must start smoothly instead of jumping"
+        );
+
+        for _ in 0..200 {
+            let _ = ctx.run(frame(), |ctx| app.advance_ilahandiya_turn(ctx));
+        }
+        assert!((app.ilahandiya_position - 1.0).abs() < 0.01);
+
+        // Назад через стык 64→1 позиция должна уходить в минус,
+        // а не прыгать вперёд через всю панораму.
+        app.scroll_will_go(-2);
+        let _ = ctx.run(frame(), |ctx| app.advance_ilahandiya_turn(ctx));
+        assert!(
+            app.ilahandiya_position < 1.0 && app.ilahandiya_position > -1.0,
+            "wrapping turn must move left smoothly"
+        );
+    }
+
+    #[test]
+    fn will_go_to_ilahandiya_draws_sixteen_slices_of_a1() {
+        let opaque = cropped_opaque_rgba("a1", include_bytes!("../assets/new_mode/a1.png"));
+        assert!(
+            opaque.pixels().all(|pixel| pixel[3] == 255),
+            "no semi-transparent edge may remain at the 64|1 seam"
+        );
+        let ctx = egui::Context::default();
+        ctx.set_pixels_per_point(1.0);
+        let mut app = App::new(&ctx);
+        app.open_will_go_to_ilahandiya(&ctx);
+        let texture_id = app.ilahandiya_texture.as_ref().unwrap().id();
+        let input = egui::RawInput {
+            screen_rect: Some(egui::Rect::from_min_size(
+                egui::Pos2::ZERO,
+                egui::vec2(760.0, 560.0),
+            )),
+            ..Default::default()
+        };
+        let output = ctx.run(input, |ctx| app.show_garden(ctx));
+        let mut slices = 0;
+        let mut strip: Option<egui::Rect> = None;
+        for clipped in &output.shapes {
+            if let egui::Shape::Mesh(mesh) = &clipped.shape {
+                if mesh.vertices.len() == 4 && mesh.texture_id == texture_id {
+                    slices += 1;
+                    let rect = clipped.shape.visual_bounding_rect();
+                    strip = Some(match strip {
+                        Some(union) => union.union(rect),
+                        None => rect,
+                    });
+                }
+            }
+        }
+        assert_eq!(slices, ILAHANDIYA_VISIBLE_SLICES);
+        let strip = strip.expect("the 16 slices must be drawn");
+        let texture_size = app.ilahandiya_texture.as_ref().unwrap().size_vec2();
+        let image_aspect = texture_size.x / texture_size.y;
+        // 16 кусков занимают всё окно и сохраняют свои пропорции:
+        // группа из 16 кусков — это четверть ширины всей картинки.
+        let expected_aspect = image_aspect * ILAHANDIYA_VISIBLE_SLICES as f32
+            / ILAHANDIYA_SLICES as f32;
+        let actual_aspect = strip.width() / strip.height();
+        assert!(
+            (actual_aspect - expected_aspect).abs() < 0.05,
+            "window aspect {actual_aspect} must match 16-slice aspect {expected_aspect}"
+        );
+        assert!(
+            strip.height() > 300.0,
+            "the picture display must take almost the whole window height"
+        );
+        let texts: Vec<String> = output
+            .shapes
+            .iter()
+            .filter_map(|clipped| match &clipped.shape {
+                egui::Shape::Text(text) => Some(text.galley.text().to_owned()),
+                _ => None,
+            })
+            .collect();
+        assert!(texts.iter().any(|text| text == "Will go to Ilahandiya"));
+        assert!(!texts.iter().any(|text| text.contains("Pieces ")));
+        assert!(!texts.iter().any(|text| text == "←" || text == "→"));
     }
 }
